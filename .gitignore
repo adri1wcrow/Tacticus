@@ -3,3 +3,10 @@ skills/
 skill/
 # Local sensitive files
 /secrets/
+
+# Rebuildable configuration datasets
+/output/generated/
+/consumers/web/data/generated/
+/output/.refresh*
+/consumers/web/data/.refresh*
+/scripts/game_data/__pycache__/
