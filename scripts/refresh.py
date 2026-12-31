@@ -9,8 +9,9 @@ import tempfile
 from pathlib import Path
 
 from game_data.domains import extract_domains
-from game_data.source import read_config, read_language
-from game_data.views import VIEW_DEPENDENCIES, build_views
+from game_data.source import read_config, read_language, read_schedule
+from game_data.sprites import publish_sprites
+from game_data.views import VIEW_DEPENDENCIES, build_views, index_crusade_relic_seasons, relic_sources
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -21,7 +22,7 @@ def write_json(path, value):
         target.write("\n")
 
 
-def build_snapshot(path, domains, views, metadata):
+def build_snapshot(path, domains, views, metadata, sprite_source, export_source):
     for folder, datasets in (("domains", domains), ("views", views)):
         destination = path / folder
         destination.mkdir()
@@ -29,6 +30,7 @@ def build_snapshot(path, domains, views, metadata):
             write_json(destination / f"{name}.json", dataset)
     write_json(path / "index.json", {
         "schemaVersion": 1,
+        "icons": publish_sprites(sprite_source, path / "sprites", domains, export_source),
         "source": metadata,
         "domains": {name: f"domains/{name}.json" for name in domains},
         "views": {
@@ -57,7 +59,7 @@ def publish(stages):
         raise
 
 
-def refresh(config_path, languages, output, web_data):
+def refresh(config_path, languages, output, web_data, schedule_path=None, sprite_source=ROOT / "resource/Sprite"):
     config, metadata = read_config(config_path)
     catalogs = {}
     for path in languages:
@@ -67,7 +69,12 @@ def refresh(config_path, languages, output, web_data):
             catalogs[code] = catalog
     metadata.update(configFile=config_path.name, languageFiles=[path.name for path in languages])
     domains = extract_domains(config, catalogs)
-    views = build_views(domains)
+    index_crusade_relic_seasons(domains["shop"], domains["equipment"]["items"])
+    domains["equipment"]["relicSources"] = relic_sources(domains)
+    schedule = read_schedule(schedule_path) if schedule_path else {}
+    if schedule_path:
+        metadata["scheduleFile"] = schedule_path.name
+    views = build_views(domains, schedule)
 
     with contextlib.ExitStack() as stack:
         parents = sorted({output.resolve(), web_data.resolve()})
@@ -81,7 +88,7 @@ def refresh(config_path, languages, output, web_data):
             stage = work / "generated"
             stage.mkdir()
             stages.append((stage, parent / "generated"))
-        build_snapshot(stages[0][0], domains, views, metadata)
+        build_snapshot(stages[0][0], domains, views, metadata, sprite_source, output / "tacticusdb-icons")
         for stage, _ in stages[1:]:
             shutil.copytree(stages[0][0], stage, dirs_exist_ok=True)
         publish(stages)
@@ -94,12 +101,14 @@ def main():
     parser.add_argument("--language", type=Path, action="append", dest="languages")
     parser.add_argument("--output", type=Path, default=ROOT / "output")
     parser.add_argument("--web-data", type=Path, default=ROOT / "consumers/web/data")
+    parser.add_argument("--sprites", type=Path, default=ROOT / "resource/Sprite")
+    parser.add_argument("--schedule", type=Path, help="optional event date ranges keyed by eventName")
     args = parser.parse_args()
     languages = args.languages or [
         ROOT / f"resource/MonoBehaviour/I2Languages_{code}.json" for code in ("zh-CN", "en")
     ]
     try:
-        views = refresh(args.config, languages, args.output, args.web_data)
+        views = refresh(args.config, languages, args.output, args.web_data, args.schedule, args.sprites)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Refresh failed: {error}\n")
     print("Published " + ", ".join(f"{name} ({len(rows)})" for name, rows in views.items()))

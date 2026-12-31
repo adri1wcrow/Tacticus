@@ -38,6 +38,35 @@ export function getProgressionOptions(units, heroId) {
     return [...steps.values()];
 }
 
+export function minimumLevelForRank(units, rank) {
+    return Math.max(1, ...units.upgradeSlots.xpLevelRequirements.slice(0, rank).flat());
+}
+
+export function rankAtLevel(units, rank, level) {
+    while (rank > 0 && minimumLevelForRank(units, rank) > level) rank -= 1;
+    return rank;
+}
+
+export function resolveProgressionSelection(units, selection, changed) {
+    const defaults = units.heroProgressionStepsPerUnit.default ?? units.heroProgressionSteps;
+    const caps = [...new Map(defaults.map(step => [step.rarity, step])).values()];
+    let {rarity, level, rank} = selection;
+    let cap = caps.find(step => step.rarity === rarity);
+    if (changed === "rank") {
+        level = Math.max(level, minimumLevelForRank(units, rank));
+    }
+    if (changed === "rank" || changed === "level") {
+        const start = caps.indexOf(cap);
+        cap = caps.slice(start).find(step => step.maxXpLevel >= level && (
+            changed !== "rank" || step.maxRank >= rank
+        )) ?? caps.at(-1);
+        rarity = cap.rarity;
+    }
+    level = Math.min(level, cap.maxXpLevel);
+    rank = rankAtLevel(units, Math.min(rank, cap.maxRank), level);
+    return {rarity, level, rank};
+}
+
 export function calculateHeroStats(units, equipment, heroId, options = {}) {
     const steps = getProgressionOptions(units, heroId);
     const hero = units.lineup[heroId];
@@ -121,4 +150,23 @@ export function calculateAbilityValues(ability, progression, level, {machineOfWa
         }
     }
     return values;
+}
+
+function valuesAtIndex(ability, index) {
+    const values = {...ability.constants};
+    for (const [name, series] of Object.entries(ability.variables ?? {})) {
+        if (series?.length) values[name] = series[Math.min(index, series.length - 1)];
+    }
+    return values;
+}
+
+export function calculateMythicAbilityValues(ability, steps, progression) {
+    const mythicSteps = steps.filter(step => step.rarity === "Mythic");
+    // Mythic passive series are indexed by Mythic ascension step, not skill level.
+    const index = mythicSteps.findIndex(step => step.stars === progression.stars);
+    return valuesAtIndex(ability, progression.rarity === "Mythic" ? Math.max(0, index) : 0);
+}
+
+export function calculateRelicAbilityValues(ability, equipmentLevel) {
+    return valuesAtIndex(ability, equipmentLevel - 1);
 }

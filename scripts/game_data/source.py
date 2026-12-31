@@ -1,6 +1,7 @@
 """Read exported GameConfig and index localization terms."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 
@@ -41,3 +42,15 @@ def resolve(config, path, expected):
     for key in path.split("."):
         value = require(value, dict, path).get(key)
     return require(value, expected, path)
+
+def read_schedule(path):
+    schedule = read_json(path)
+    for event_id, raw in schedule.items():
+        record = require(raw, dict, event_id)
+        start, end = (
+            date.fromisoformat(require(record.get(key), str, f"{event_id}.{key}"))
+            for key in ("start", "end")
+        )
+        if end < start:
+            raise ValueError(f"{event_id}: end date precedes start date")
+    return schedule

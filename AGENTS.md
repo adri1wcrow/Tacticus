@@ -1,5 +1,18 @@
 # 项目规则
 
+## AI 接手任务
+
+从仓库根目录运行 `git status --short`，保留用户已有改动。根据任务选择入口，执行命令和验证步骤见 [脚本执行指南](scripts/README.md)。
+
+| 用户意图 | 处理方式 |
+|---|---|
+| 同步新版本、刷新网页数据 | 核对原始配置、语言包和已有排期，运行 `python3 scripts/refresh.py`，校验两份快照。 |
+| 补齐图标 | 检查 `resource/Sprite/` 和图标索引，按类别运行导出脚本，再刷新和验证。技能导出依赖最新的本地快照。 |
+| 修改字段或跨表关联 | 从 `scripts/game_data/` 和 [字段索引](docs/game-config-paths.md) 追踪来源，修改解析后重新生成快照。 |
+| 调整页面或计算 | 从 `consumers/web/js/atlas.mjs` 的路由定位模块。有有效快照时直接启动 HTTP 服务验证交互。 |
+
+当前网页入口是 `consumers/web/index.html`，`tacticus-lib/` 是旧站备份。功能进度见 [开发计划](docs/plan.md)。生成目录会被整体替换，持久修改应写入解析脚本、前端源码或图标来源。完成后报告实际执行结果、缺失输入和验证范围。
+
 ## GameConfig 解析与数据标准化
 
 - 用 Python 读取和校验 `resource/` 中导出的 GameConfig 和语言包。标准化产物先写入 `output/`，再由 `scripts/refresh.py` 将网页所需的数据发布到 `consumers/web/data/`。

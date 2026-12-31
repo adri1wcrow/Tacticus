@@ -10,3 +10,6 @@ skill/
 /output/.refresh*
 /consumers/web/data/.refresh*
 /scripts/game_data/__pycache__/
+
+# Locally exported TacticusDB icons
+/output/tacticusdb-icons/

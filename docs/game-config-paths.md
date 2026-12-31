@@ -280,7 +280,7 @@
 | `units.heroProgressionSteps[].abilityPowerMultiplier` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.heroProgressionSteps[].abilityStatMultiplierPct` | 整数 | 推测 | 可能表示百分比，取值尺度待确认。 |
 | `units.heroProgressionSteps[].ascensionCosts` | 对象 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `units.heroProgressionSteps[].ascensionCosts.hreShards` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `units.heroProgressionSteps[].ascensionCosts.hreShards` | 整数 | 已确认 | 按成长阶段累计的英雄发布活动碎片消耗。进入目标稀有度的首个阶段时记录该稀有度门槛。 |
 | `units.heroProgressionSteps[].costs` | 对象 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.heroProgressionSteps[].costs.heroAscensionOrbEpic` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.heroProgressionSteps[].costs.heroAscensionOrbLegendary` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
@@ -358,7 +358,7 @@
 | `units.lineup.*.itemSlots[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
 | `units.lineup.*.itemSlotsRelic` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.lineup.*.itemSlotsRelic[]` | 整数 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
-| `units.lineup.*.mythicAbilities` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `units.lineup.*.mythicAbilities` | 数组 | 已确认 | 当前配置中为战争兵器的神话被动技能 ID 列表，关联 `units.abilities`。 |
 | `units.lineup.*.mythicAbilities[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
 | `units.lineup.*.name` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.lineup.*.passiveAbilities` | 数组 | 已确认 | 被动技能 ID 列表，引用 `units.abilities`。 |
@@ -370,7 +370,7 @@
 | `units.lineup.*.stats.FixedArmor` | 整数 | 已确认 | 基础护甲值。 |
 | `units.lineup.*.stats.Health` | 整数 | 已确认 | 基础生命值。 |
 | `units.lineup.*.stats.ProgressionIndex` | 整数 | 已确认 | 英雄导出器用于成长计算的索引。 |
-| `units.lineup.*.traits` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `units.lineup.*.traits` | 数组 | 已确认 | 单位特性 ID 列表。英雄列表和筛选省略通用标记 `Hero`，保留 `MachineOfWar` 等其他特性。 |
 | `units.lineup.*.traits[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
 | `units.lineup.*.unlockQuestIds` | 数组 | 推测 | 可能是内部标识列表，目标表待确认。 |
 | `units.lineup.*.unlockQuestIds[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
@@ -405,7 +405,7 @@
 | `units.npc.*.questUnitId` | 字符串 | 推测 | 可能是内部标识或跨表引用，目标表待确认。 |
 | `units.npc.*.relicAbilities` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.npc.*.relicAbilities[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
-| `units.npc.*.stats` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `units.npc.*.stats` | 数组 | 已确认 | 按敌人等级排列的属性记录。关卡敌军的等级 N 对应数组索引 N−1。 |
 | `units.npc.*.stats[]` | 对象 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
 | `units.npc.*.stats[].AbilityLevel` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.npc.*.stats[].BaseRarity` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
@@ -413,9 +413,9 @@
 | `units.npc.*.stats[].BlockDamage` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.npc.*.stats[].CritChance` | 整数 | 推测 | 可能表示触发概率，取值尺度待确认。 |
 | `units.npc.*.stats[].CritDamage` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `units.npc.*.stats[].Damage` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `units.npc.*.stats[].FixedArmor` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `units.npc.*.stats[].Health` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `units.npc.*.stats[].Damage` | 整数 | 已确认 | 该等级的伤害值。 |
+| `units.npc.*.stats[].FixedArmor` | 整数 | 已确认 | 该等级的护甲值。 |
+| `units.npc.*.stats[].Health` | 整数 | 已确认 | 该等级的生命值。 |
 | `units.npc.*.stats[].ProgressionIndex` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.npc.*.stats[].Rank` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `units.npc.*.stats[].RelicAbilityLevel` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
@@ -470,9 +470,9 @@
 | `battles.battleSets.*[].SpawnPointsSet` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.battleSets.*[].battleNr` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.battleSets.*[].boardId` | 字符串 | 推测 | 可能是内部标识或跨表引用，目标表待确认。 |
-| `battles.battleSets.*[].disallowedFactions` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `battles.battleSets.*[].disallowedFactions` | 数组 | 已确认 | 禁用阵营 ID。当前传说之路快照中，同一路线的各关卡使用相同列表。 |
 | `battles.battleSets.*[].disallowedFactions[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
-| `battles.battleSets.*[].objectives` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `battles.battleSets.*[].objectives` | 数组 | 已确认 | 关卡条件列表。当前传说之路快照中，同一路线的条件类型和目标相同，部分分值随关卡变化。 |
 | `battles.battleSets.*[].objectives[]` | 对象 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
 | `battles.battleSets.*[].objectives[].objectiveTarget` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.battleSets.*[].objectives[].objectiveType` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
@@ -481,7 +481,7 @@
 | `battles.battleSets.*[].tier` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.battleSets.*[].waves` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.battleSets.*[].waves[]` | 对象 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
-| `battles.battleSets.*[].waves[].army` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `battles.battleSets.*[].waves[].army` | 数组 | 已确认 | 该波敌人列表，每项为 `单位ID:等级`。重复出现表示多个同 ID、同等级的敌人。 |
 | `battles.battleSets.*[].waves[].army[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
 | `battles.battleSets.*[].waves[].army2` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.battleSets.*[].waves[].army2[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
@@ -512,7 +512,7 @@
 | `battles.campaigns.*[].battles[].loot` | 对象 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.campaigns.*[].battles[].loot.base` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.campaigns.*[].battles[].loot.base[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
-| `battles.campaigns.*[].battles[].loot.chanceOf` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `battles.campaigns.*[].battles[].loot.chanceOf` | 字符串 | 已确认 | 旧升级页读取 `奖励ID%分子/分母` 作为额外掉落比例。 |
 | `battles.campaigns.*[].battles[].loot.rewardEvenIfLost` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.campaigns.*[].battles[].loot.star1` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `battles.campaigns.*[].battles[].loot.star2` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
@@ -1061,7 +1061,7 @@
 | `globalValues.unitDeploymentUnlockRequirements` | 对象 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `globalValues.unitDeploymentUnlockRequirements.CampaignLevel` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `globalValues.unitDeploymentUnlockRequirements.NrOfHeroes` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `globalValues.unitEffectVariables` | 对象 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `globalValues.unitEffectVariables` | 对象 | 已确认 | 单位效果的公共变量，可用于补全技能描述中的中毒命中次数等参数。 |
 | `globalValues.unitEffectVariables.*` | 整数 | 结构 | 每个动态键对应的值；各键出现的子字段可以不同。 |
 | `globalValues.unitsToHideInCollectionScreen` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `globalValues.unityFreezeDetectedBehavior` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
@@ -1188,10 +1188,11 @@
 | `shop.merchants.*.products[][].cost` | 对象 | 推测 | 可能表示消耗或价格，单位待确认。 |
 | `shop.merchants.*.products[][].cost.amount` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `shop.merchants.*.products[][].cost.type` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `shop.merchants.*.products[][].cronSchedule` | 字符串 | 已确认 | 旧老兵商店页用此值按星期筛选商品。 |
+| `shop.merchants.*.products[][].cronSchedule` | 字符串 | 已确认 | 七字段 Quartz Cron（秒、分、时、日、月、星期、年）。当前样本是每天或指定星期的 00:00；配置未标明时区。 |
 | `shop.merchants.*.products[][].freeOffer` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `shop.merchants.*.products[][].maxPurchases` | 字符串 | 待确认 | 已观察到字段，业务含义待核对。 |
-| `shop.merchants.*.products[][].reward` | 字符串 | 已确认 | 旧老兵商店页用奖励值合并同类商品。 |
+| `shop.merchants.*.products[][].reward` | 字符串 | 已确认 | 指定英雄碎片为 `shards_英雄ID:数量` 或 `mythicShards_英雄ID:数量`，关联英雄 lineup。共用槽位的商品需结合 cronSchedule 和 conditions 判断供应。 |
+| `shop.merchants.crusadeShop.products[][].conditions.lockId` | 字符串 | 已确认 | 圣物期次由 `lock_crusade_shop_slot<N>_relic_season<M>` 中的 M 表示，网页展示配置中期次最大的圣物。 |
 | `shop.merchants.*.products[][].slot` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `shop.merchants.*.products[][].weight` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `shop.merchants.*.refreshCost` | 对象 | 推测 | 可能表示消耗或价格，单位待确认。 |
@@ -2513,7 +2514,7 @@
 | `liveEvents.idunLiveEventConfigs[].tiers[].battles[].difficultyMultiplier` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `liveEvents.idunLiveEventConfigs[].tiers[].battles[].enemies` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `liveEvents.idunLiveEventConfigs[].tiers[].battles[].enemies[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
-| `liveEvents.idunLiveEventConfigs[].tiers[].battles[].lightningVictory` | 整数 | 待确认 | 已观察到字段，业务含义待核对。 |
+| `liveEvents.idunLiveEventConfigs[].tiers[].battles[].lightningVictory` | 整数 | 已确认 | 达成闪电胜利的回合上限，冒险活动在关卡中显示此值。 |
 | `liveEvents.idunLiveEventConfigs[].tiers[].battles[].loot` | 对象 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `liveEvents.idunLiveEventConfigs[].tiers[].battles[].loot.base` | 数组 | 待确认 | 已观察到字段，业务含义待核对。 |
 | `liveEvents.idunLiveEventConfigs[].tiers[].battles[].loot.base[]` | 字符串 | 结构 | 数组元素；结构为当前快照中各元素的并集。 |
