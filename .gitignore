@@ -1,0 +1,5 @@
+# Local agent skills
+skills/
+skill/
+# Local sensitive files
+/secrets/
