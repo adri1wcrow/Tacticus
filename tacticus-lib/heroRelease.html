@@ -1,0 +1,192 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  </meta>
+  <style>
+    td,
+    th {
+      border: 1px solid black;
+    }
+    .lane1{
+      width: 64px;
+      background-color: rgba(100,255,100,0.5);
+    }
+    .lane2{
+      width: 64px;
+      background-color: rgba(250,255,100,0.5);
+    }
+    .lane3{
+      width: 64px;
+      background-color: rgba(255,100,100,0.5);
+    }
+  </style>
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="scripts/dict_cn.js"></script>
+  <script>
+    $(document).ready(function () {
+      $.getJSON("https://tacticus.cdn.bcebos.com/json/I2Languages_zh.json", function (text) {
+        let textDict = normalizeText(text);
+        $.getJSON("https://tacticus.cdn.bcebos.com/json/GameConfig.json", function (configs) {
+          let gameConfig = configs.clientGameConfig;
+          let chests = gameConfig.loot.chests;
+          let segments = gameConfig.shop.segments;
+          let products = gameConfig.shop.products;
+          let events = gameConfig.liveEvents.idunLiveEventConfigs;
+
+          let tr = ""
+          //稀有度需求表
+          let progress = gameConfig.units.heroProgressionSteps;
+          let totalShards = 0;
+          let idx=0;
+          for (let p of progress){
+            let i = idx++;
+            totalShards += p.ascensionCosts.hreShards;
+            tr+="<tr><td>"+rarityDict[p.rarity]+(i%3+1)+"</td><td>"+totalShards+"</td></tr>"
+          }
+          $("#require").append(tr)
+
+          
+          //排名奖励表
+          let leaderboard = gameConfig.leaderboards.leaderboards.heroReleaseLeaderboard;
+          let pos=[];
+          let daily=[];
+          let day7=[];
+          let day14=[];
+          let day7Shard=[];
+          let day14Shard=[];
+          for(let i=8;i<=14;i++) {
+            let reward = leaderboard.positionRewards[i];
+            let curr = Number(reward.rewardId.split(":")[1]) * 14
+            pos.push(reward.position);
+            daily.push(curr);
+
+            let reward7 = leaderboard.rewardSchedules[0].rewardTiers[i];
+            let reward14 = leaderboard.rewardSchedules[1].rewardTiers[i];
+            let chest7 = reward7.rewardId;
+            let chest14 = reward14.rewardId;
+            day7.push(Number(chests[chest7][0].rewards[0].split(":")[1]))
+            day14.push(Number(chests[chest14][0].rewards[0].split(":")[1]))
+            day7Shard.push(Number(chests[chest7][0].rewards[4].split(":")[1]))
+            day14Shard.push(Number(chests[chest14][0].rewards[4].split(":")[1]))
+          }
+          tr=""
+          for(let i=0;i<pos.length;i++) {
+            let total = daily[i]+day7[i]+day14[i];
+            tr+="<tr><td>"+pos[i]+"</td><td>点券:"+total+",碎片:"+(day7Shard[i]+day14Shard[i])+"</td><td>点券:"+daily[i]+"</td><td>点券:"+day7[i]+",碎片:"+day7Shard[i]+"</td><td>点券:"+day14[i]+",碎片:"+day14Shard[i]+"</td></tr>";
+          }
+          $("#rank").append(tr)
+          //积分奖励表
+          let event = getEvent(events, "heroReleaseEvent");
+          tr = "";
+          let totalReward = 0;
+          for(let r of event.scorePoints.rewards){
+            totalReward+=Number(r.reward.split(":")[1])
+            tr += "<tr><td>"+r.scorePoints+"</td><td>"+totalReward+"</td></tr>"
+          }
+          $("#score").append(tr)
+
+          //宝箱解锁
+          let seg = getSegments(segments, "heroReleaseEvent");
+          let totalCurr = 0;
+          let minShards = 0;
+          let maxShards = 0;
+          tr = ""
+          idx = 1
+          for(let p of seg.productSets[0].products) {
+            let prod = products[p];
+            let curr = prod.cost.amount;
+            totalCurr += curr;
+            let shards = chests[prod.chestId][0].rewards[4].split(":")[1];
+            let min = Number(shards.split("-")[0]);
+            let max = Number(shards.split("-")[1]);
+            minShards += min;
+            maxShards += max;
+            tr+="<tr><td>"+(idx++)+"</td><td>"+curr+"</td><td>"+min+"-"+max+"</td><td>"+totalCurr+"</td><td>"+minShards+"-"+maxShards+"</td></tr>"
+          }
+          $("#chest").append(tr)
+        });
+      });
+    });
+    function getSegments(segments, name){
+      for(let seg of segments){
+        if(seg.segmentId!=name) continue;
+        return seg
+      }
+    }
+    function getEvent(events, name) {
+      for (let event of events) {
+        if (event.eventType==name) {
+          return event;
+        }
+      }
+    }
+    function normalizeText(text){
+      let dict = {};
+      for(let t of text['mSource']['mTerms']){
+        let name = t['Term'];
+        let n = "";
+        if(name.indexOf("Abilities")==0){
+          n = name.substring(10);
+        }else if(name.indexOf("Units/")==0){
+          n = name.substring(6);
+        }else if(name.indexOf("UnitDetails/")==0){
+          n = name.substring(12);
+        }else if(name.indexOf("Traits/")==0){
+          n = name;
+        }else if(name.indexOf("S/Ability") == 0){
+          n = name;
+        }
+        if(n!=""){
+          if(!(n in dict)){
+            dict[n]=[];
+          }
+          dict[n] = dict[n].concat(t['Languages']);
+        }
+      }
+
+      for(let n in dict){
+        let arr = dict[n];
+        for(let i in arr){
+          arr[i]=arr[i].replace(/<\/style>/g,"</span>").replace(/<style/g,"<span class");
+          arr[i]=arr[i].replace(/<\/color>/g,"</span>").replace(/<color=/g,"<span class=color:");
+          arr[i]=arr[i].replace(/<\/link>/g,"</span>").replace(/<link/g,"<span class");
+        }
+      }
+      return dict;
+    }
+    function trans(key, map){
+      if(key in map){
+        return map[key];
+      }
+      return key;
+    }
+  </script>
+</head>
+
+<body>
+  <div>解锁需求</div>
+  <table id="require">
+    <tr><th>稀有度</th><th>所需碎片</th></tr>
+  </table>
+
+  <div>任务奖励</div>
+  <div>点券 2000</div>
+
+  <div>排名奖励</div>
+  <table id="rank">
+    <tr><th>排名</th><th>总奖励</th><th>每日奖励</th><th>7天奖励</th><th>14天奖励</th></tr>
+  </table>
+  
+  <div>积分奖励</div>
+  <table id="score">
+    <tr><th>积分</th><th>点券</th></tr>
+  </table>
+
+  <div>宝箱解锁</div>
+  <table id="chest">
+    <tr><th>序号</th><th>点券数</th><th>碎片数</th><th>总点券数</th><th>总碎片</th></tr>
+  </table>
+</body>
+
+</html>

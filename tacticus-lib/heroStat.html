@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全英雄全维属性图鉴与战斗机制 - Tacticus</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 24px 0 60px;
+            color: #1e293b;
+        }
+        .header-title {
+            color: #0f172a;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .stat-card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+        .filter-panel {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .table-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+        }
+        .table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.88rem;
+            border-top: none;
+            vertical-align: middle;
+        }
+        .hero-row {
+            transition: background-color 0.1s;
+        }
+        .hero-row:hover {
+            background-color: #f8fafc;
+        }
+        .unit-id {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.76rem;
+            color: #64748b;
+        }
+        .hero-title-text {
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+        .badge-fac {
+            font-size: 0.74rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-fac-imperial {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+        .badge-fac-chaos {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .badge-fac-xenos {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+        .trait-tag {
+            font-size: 0.73rem;
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 1px 5px;
+            margin: 1px 2px 1px 0;
+            display: inline-block;
+        }
+        .stat-badge-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 120px;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .stat-item-hp {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        .stat-item-dmg {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .stat-item-arm {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .weapon-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+        }
+        .weapon-card:last-child {
+            margin-bottom: 0;
+        }
+        .dmg-badge {
+            font-size: 0.74rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-block;
+            color: #ffffff;
+        }
+        .burst-highlight {
+            background-color: #fefce8;
+            border: 1px dashed #eab308;
+            border-radius: 6px;
+            padding: 4px 6px;
+            margin-top: 5px;
+            font-size: 0.77rem;
+            color: #854d0e;
+        }
+        .burst-highlight b {
+            color: #a16207;
+        }
+        .ability-box {
+            background-color: #f8fafc;
+            border-radius: 0 6px 6px 0;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            margin-bottom: 6px;
+        }
+        .ability-box:last-child {
+            margin-bottom: 0;
+        }
+        .ability-box.act {
+            border-left: 3px solid #ef4444;
+        }
+        .ability-box.pass {
+            border-left: 3px solid #3b82f6;
+        }
+        .ability-box.equip {
+            border-left: 3px solid #f59e0b;
+        }
+        .ability-title {
+            font-weight: 700;
+            margin-bottom: 2px;
+            font-size: 0.84rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ability-box.act .ability-title {
+            color: #b91c1c;
+        }
+        .ability-box.pass .ability-title {
+            color: #1d4ed8;
+        }
+        .ability-box.equip .ability-title {
+            color: #b45309;
+        }
+        .ability-desc {
+            color: #475569;
+            word-break: break-word;
+        }
+        .cat-nav-btn {
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 5px 14px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.15s ease-in-out;
+        }
+        .cat-nav-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .cat-nav-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .btn-trait-filter {
+            font-size: 0.76rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.12s;
+            margin: 1px 2px;
+        }
+        .btn-trait-filter.active {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+        .rank-selector-highlight {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+        .modal-body {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .growth-table th, .growth-table td {
+            text-align: center;
+            vertical-align: middle;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid px-4">
+    <!-- 顶栏标题 -->
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="header-title mb-1">⚔️ 《战锤40K：战术》全英雄图鉴与全维战斗属性</h2>
+            <p class="text-muted mb-0">深度解析 130 位英雄、67 种召唤物及副本单位在各品阶下的血量、伤害、护甲、攻击段数、穿透率、高甲攻坚与技能详细数值。</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="relic.html" class="btn btn-outline-primary btn-sm">🛡️ 全圣物图鉴</a>
+            <a href="mythicQuest.html" class="btn btn-outline-success btn-sm">🎯 神话任务图鉴</a>
+        </div>
+    </div>
+
+    <!-- 概览指标卡片 -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-primary text-white p-3" data-filter-alliance="">
+                <div class="small text-white-50">全战斗英雄阵容</div>
+                <div class="h3 mb-0 fw-bold" id="statTotalHeroes">130 位</div>
+                <div class="small text-white-50 mt-1">涵盖 3 大阵营、20+ 细分派系</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-info text-dark p-3" data-filter-alliance="Imperial">
+                <div class="small text-dark-50">🦅 帝国大阵营 (Imperial)</div>
+                <div class="h3 mb-0 fw-bold" id="statImperial">48 位</div>
+                <div class="small text-dark-50 mt-1">极限战士、黑色圣堂、修女会、星界军等</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-danger text-white p-3" data-filter-alliance="Chaos">
+                <div class="small text-white-50">💀 混沌大阵营 (Chaos)</div>
+                <div class="h3 mb-0 fw-bold" id="statChaos">35 位</div>
+                <div class="small text-white-50 mt-1">黑色军团、死亡守卫、千子、吞世者等</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-success text-white p-3" data-filter-alliance="Xenos">
+                <div class="small text-white-50">👽 异形大阵营 (Xenos)</div>
+                <div class="h3 mb-0 fw-bold" id="statXenos">47 位</div>
+                <div class="small text-white-50 mt-1">欧克兽人、死灵族、泰伦虫族、钛帝国等</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="filter-panel">
+        <!-- 标签与快捷分类导航 -->
+        <div class="mb-3 d-flex align-items-center flex-wrap justify-content-between gap-2">
+            <div class="d-flex align-items-center flex-wrap">
+                <span class="fw-bold me-2 text-secondary small">单位类型:</span>
+                <button class="cat-nav-btn active" data-unit-type="hero" id="btnTypeHero">👑 战斗英雄 (<span id="tabCountHero">130</span>)</button>
+                <button class="cat-nav-btn" data-unit-type="summon" id="btnTypeSummon">🤖 召唤物单位 (<span id="tabCountSummon">67</span>)</button>
+                <button class="cat-nav-btn" data-unit-type="npc" id="btnTypeNpc">👾 副本敌方 (<span id="tabCountNpc">25</span>)</button>
+            </div>
+            <div class="d-flex align-items-center flex-wrap">
+                <span class="fw-bold me-2 text-secondary small">常用特性标签:</span>
+                <span class="btn-trait-filter" data-trait="MachineOfWar">🚜 战争机器</span>
+                <span class="btn-trait-filter" data-trait="Psyker">🔮 灵能者</span>
+                <span class="btn-trait-filter" data-trait="Flying">🦅 飞跃</span>
+                <span class="btn-trait-filter" data-trait="Infiltrate">🥷 渗透</span>
+                <span class="btn-trait-filter" data-trait="Overwatch">🎯 警戒/反击</span>
+                <span class="btn-trait-filter" data-trait="Mechanical">⚙️ 机械</span>
+                <span class="btn-trait-filter" data-trait="Healer">💉 治疗者</span>
+            </div>
+        </div>
+
+        <div class="row g-2 align-items-center">
+            <!-- 搜索框 -->
+            <div class="col-md-3">
+                <input type="text" id="searchInput" class="form-control" placeholder="🔍 搜索英雄、称号、ID、特性或技能...">
+            </div>
+
+            <!-- 军衔品阶快速切换器 -->
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-secondary small fw-bold">品阶军衔</span>
+                    <select id="rankSelector" class="form-control rank-selector-highlight">
+                        <option value="mythic2" selected>🌟 神话 蓝星满配 (Lv.60 / 19阶 / 14★)</option>
+                        <option value="diamond3">💎 钻石 III 满阶 (Lv.50 / 17阶 / 11★)</option>
+                        <option value="diamond1">💎 钻石 I 进阶 (Lv.44 / 15阶 / 9★)</option>
+                        <option value="gold1">🥇 黄金 I (Lv.35 / 12阶 / 8★)</option>
+                        <option value="silver1">🥈 白银 I (Lv.26 / 9阶 / 6★)</option>
+                        <option value="bronze1">🥉 青铜 I (Lv.17 / 6阶 / 4★)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 大阵营筛选 -->
+            <div class="col-md-2">
+                <select id="allianceFilter" class="form-control">
+                    <option value="">全部大阵营</option>
+                    <option value="Imperial">🦅 帝国 (Imperial)</option>
+                    <option value="Chaos">💀 混沌 (Chaos)</option>
+                    <option value="Xenos">👽 异形 (Xenos)</option>
+                </select>
+            </div>
+
+            <!-- 细分派系筛选 -->
+            <div class="col-md-2">
+                <select id="factionFilter" class="form-control">
+                    <option value="">全部细分派系</option>
+                </select>
+            </div>
+
+            <!-- 伤害类型筛选 -->
+            <div class="col-md-2">
+                <select id="damageFilter" class="form-control">
+                    <option value="">全部伤害类型</option>
+                    <option value="Piercing">穿透 (80% PR)</option>
+                    <option value="Melta">热熔 (75% PR)</option>
+                    <option value="Toxic">剧毒 (70% PR)</option>
+                    <option value="Plasma">等离子 (65% PR)</option>
+                    <option value="Gauss">高斯 (60% PR)</option>
+                    <option value="HeavyRound">重弹 (55% PR)</option>
+                    <option value="Eviscerate">肢解 (50% PR)</option>
+                    <option value="Power">动力 (40% PR)</option>
+                    <option value="Acid">强酸 (40% PR)</option>
+                    <option value="Particle">粒子 (35% PR)</option>
+                    <option value="Energy">能量 (30% PR)</option>
+                    <option value="Flame">火焰 (25% PR)</option>
+                    <option value="Bolter">爆矢 (20% PR)</option>
+                    <option value="Chain">链锯 (20% PR)</option>
+                    <option value="Pulse">脉冲 (20% PR)</option>
+                    <option value="Projectile">投射物 (15% PR)</option>
+                    <option value="Blast">爆炸 (15% PR)</option>
+                    <option value="Las">激光 (10% PR)</option>
+                    <option value="Physical">物理 (1% PR)</option>
+                    <option value="Psychic">灵能 (100% PR)</option>
+                    <option value="DirectDamage">直接伤害 (100% PR)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-2 align-items-center mt-1">
+            <!-- 射程与距离筛选 -->
+            <div class="col-md-2">
+                <select id="rangeFilter" class="form-control">
+                    <option value="">全部攻击距离</option>
+                    <option value="melee_only">仅纯近战</option>
+                    <option value="has_ranged">具备远程攻击</option>
+                    <option value="range_3">超远射程 (>=3格)</option>
+                    <option value="move_3">高机动 (移动>=3格)</option>
+                </select>
+            </div>
+
+            <!-- 排序方式 -->
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-secondary small fw-bold">排序</span>
+                    <select id="sortSelector" class="form-control">
+                        <option value="default">默认序号</option>
+                        <option value="hp_desc">🩸 生命值 HP (高到低)</option>
+                        <option value="dmg_desc">⚔️ 基础伤害 DMG (高到低)</option>
+                        <option value="arm_desc">🛡️ 护甲值 Armor (高到低)</option>
+                        <option value="best_best_desc">💥 最佳满伤 (高到低)</option>
+                        <option value="best_2400_desc">🔨 2400高护甲实战伤 (高到低)</option>
+                        <option value="best_least_desc">🎯 最佳底伤 (高到低)</option>
+                        <option value="movement_desc">🏃 移动力 (高到低)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <button id="resetFilters" class="btn btn-outline-secondary w-100">重置筛选条件</button>
+            </div>
+
+            <div class="col-md-5 text-end text-muted small">
+                当前展示品阶: <span id="currentRankLabel" class="fw-bold text-primary">神话 蓝星满配 (Lv.60)</span> | 显示: <span id="filteredCount" class="fw-bold text-dark">0</span> 位
+            </div>
+        </div>
+    </div>
+
+    <!-- 英雄大表格卡片 -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 3%;" class="text-center">#</th>
+                        <th style="width: 19%;">英雄角色与阵营</th>
+                        <th style="width: 14%;">三维属性 (生存/面板)</th>
+                        <th style="width: 28%;">战斗武器与攻坚伤害机制</th>
+                        <th style="width: 31%;">主动 / 被动 / 专属技能</th>
+                        <th style="width: 5%;" class="text-center">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="heroTableBody">
+                    <tr><td colspan="6" class="text-center py-4 text-muted">正在加载全英雄全维数据...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 英雄全品阶对比模态框 -->
+<div class="modal fade" id="growthModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="growthModalTitle">英雄成长全品阶属性对比</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="growthModalBody">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 加载数据脚本 -->
+<script src="json/heroes_manifest.js"></script>
+<script>
+    let manifestData = { meta: {}, heroes: [], summons: [], npcs: [] };
+    let currentUnitType = 'hero';
+    let selectedTrait = '';
+
+    // 阵营大类色彩映射
+    const allianceColorMap = {
+        'Imperial': 'badge-fac-imperial',
+        'Chaos': 'badge-fac-chaos',
+        'Xenos': 'badge-fac-xenos'
+    };
+
+    // 派系下拉列表联动更新
+    function updateFactionOptions(allianceFilterVal) {
+        const factionSelect = $('#factionFilter');
+        factionSelect.empty();
+        factionSelect.append('<option value="">全部细分派系</option>');
+
+        const targetList = currentUnitType === 'hero' ? manifestData.heroes : (currentUnitType === 'summon' ? manifestData.summons : manifestData.npcs);
+        const factionMap = {};
+
+        targetList.forEach(u => {
+            if (!allianceFilterVal || u.alliance_id === allianceFilterVal) {
+                if (u.faction_id && u.faction_name) {
+                    factionMap[u.faction_id] = u.faction_name;
+                }
+            }
+        });
+
+        Object.keys(factionMap).sort().forEach(fid => {
+            factionSelect.append(`<option value="${fid}">${factionMap[fid]}</option>`);
+        });
+    }
+
+    // 渲染主表格
+    function renderTable() {
+        const tbody = $('#heroTableBody');
+        tbody.empty();
+
+        const search = $('#searchInput').val().trim().toLowerCase();
+        const currentRank = $('#rankSelector').val();
+        const allianceFilter = $('#allianceFilter').val();
+        const factionFilter = $('#factionFilter').val();
+        const damageFilter = $('#damageFilter').val();
+        const rangeFilter = $('#rangeFilter').val();
+        const sortBy = $('#sortSelector').val();
+
+        // 获取当前选定数据源
+        let sourceList = [];
+        if (currentUnitType === 'hero') sourceList = manifestData.heroes;
+        else if (currentUnitType === 'summon') sourceList = manifestData.summons;
+        else sourceList = manifestData.npcs;
+
+        // 过滤
+        let filtered = sourceList.filter(item => {
+            if (allianceFilter && item.alliance_id !== allianceFilter) return false;
+            if (factionFilter && item.faction_id !== factionFilter) return false;
+
+            // 特性过滤
+            if (selectedTrait) {
+                const hasTrait = item.traits && item.traits.some(t => t.id === selectedTrait);
+                if (!hasTrait) return false;
+            }
+
+            // 伤害类型过滤
+            if (damageFilter) {
+                let matchDmg = false;
+                if (item.melee && item.melee.profile && item.melee.profile.key === damageFilter) matchDmg = true;
+                if (item.ranged && item.ranged.profile && item.ranged.profile.key === damageFilter) matchDmg = true;
+                if (!matchDmg) return false;
+            }
+
+            // 射程与距离过滤
+            if (rangeFilter === 'melee_only') {
+                if (item.ranged) return false;
+            } else if (rangeFilter === 'has_ranged') {
+                if (!item.ranged) return false;
+            } else if (rangeFilter === 'range_3') {
+                if (!item.ranged || item.ranged.range < 3) return false;
+            } else if (rangeFilter === 'move_3') {
+                if ((item.movement || 0) < 3) return false;
+            }
+
+            // 关键词模糊搜索
+            if (search) {
+                const traitsText = (item.traits || []).map(t => `${t.id} ${t.name}`).join(' ');
+                let skillsText = '';
+                if (currentUnitType === 'hero' && item.ranks_data && item.ranks_data[currentRank]) {
+                    const rData = item.ranks_data[currentRank];
+                    skillsText = `${rData.active_skill?.name || ''} ${rData.active_skill?.desc || ''} ${rData.active_skill_2?.name || ''} ${rData.active_skill_2?.desc || ''} ${rData.passive_skill?.name || ''} ${rData.passive_skill?.desc || ''}`;
+                } else {
+                    skillsText = `${item.active_skill?.name || ''} ${item.active_skill?.desc || ''} ${item.active_skill_2?.name || ''} ${item.active_skill_2?.desc || ''} ${item.passive_skill?.name || ''} ${item.passive_skill?.desc || ''}`;
+                }
+                const equipText = item.equip_skill ? `${item.equip_skill.name} ${item.equip_skill.desc}` : '';
+                const fullText = `${item.name} ${item.id} ${item.faction_name} ${item.alliance_name} ${traitsText} ${skillsText} ${equipText}`.toLowerCase();
+                if (!fullText.includes(search)) return false;
+            }
+
+            return true;
+        });
+
+        // 排序逻辑
+        if (sortBy !== 'default') {
+            filtered.sort((a, b) => {
+                let aVal = 0, bVal = 0;
+                if (currentUnitType === 'hero') {
+                    const aRank = a.ranks_data?.[currentRank] || {};
+                    const bRank = b.ranks_data?.[currentRank] || {};
+                    if (sortBy === 'hp_desc') { aVal = aRank.hp || 0; bVal = bRank.hp || 0; }
+                    else if (sortBy === 'dmg_desc') { aVal = aRank.dmg || 0; bVal = bRank.dmg || 0; }
+                    else if (sortBy === 'arm_desc') { aVal = aRank.arm || 0; bVal = bRank.arm || 0; }
+                    else if (sortBy === 'best_best_desc') { aVal = aRank.best_best || 0; bVal = bRank.best_best || 0; }
+                    else if (sortBy === 'best_2400_desc') { aVal = aRank.best_2400 || 0; bVal = bRank.best_2400 || 0; }
+                    else if (sortBy === 'best_least_desc') { aVal = aRank.best_least || 0; bVal = bRank.best_least || 0; }
+                    else if (sortBy === 'movement_desc') { aVal = a.movement || 0; bVal = b.movement || 0; }
+                } else {
+                    if (sortBy === 'hp_desc') { aVal = a.hp || 0; bVal = b.hp || 0; }
+                    else if (sortBy === 'dmg_desc') { aVal = a.dmg || 0; bVal = b.dmg || 0; }
+                    else if (sortBy === 'arm_desc') { aVal = a.arm || 0; bVal = b.arm || 0; }
+                    else if (sortBy === 'best_best_desc') { aVal = a.best_best || 0; bVal = b.best_best || 0; }
+                    else if (sortBy === 'best_2400_desc') { aVal = a.best_2400 || 0; bVal = b.best_2400 || 0; }
+                    else if (sortBy === 'best_least_desc') { aVal = a.best_least || 0; bVal = b.best_least || 0; }
+                    else if (sortBy === 'movement_desc') { aVal = a.movement || 0; bVal = b.movement || 0; }
+                }
+                return bVal - aVal;
+            });
+        }
+
+        $('#filteredCount').text(filtered.length);
+
+        if (filtered.length === 0) {
+            tbody.html('<tr><td colspan="6" class="text-center py-5 text-muted">未找到匹配的英雄或单位条目</td></tr>');
+            return;
+        }
+
+        // 逐行生成 HTML
+        filtered.forEach((item, idx) => {
+            const facClass = allianceColorMap[item.alliance_id] || 'badge-fac-imperial';
+
+            // 1. 英雄基础与特性
+            const traitsHtml = (item.traits || []).map(t => `<span class="trait-tag">${t.name}</span>`).join('');
+
+            // 2. 三维属性与伤害计算（区分 Hero 与 召唤物/NPC）
+            let hp = 0, dmg = 0, arm = 0;
+            let mLeast = 0, mBest = 0, m2400 = 0;
+            let rLeast = 0, rBest = 0, r2400 = 0;
+            let bestLeast = 0, bestBest = 0, best2400 = 0;
+            let actSkill = null, actSkill2 = null, passSkill = null;
+
+            if (currentUnitType === 'hero') {
+                const rData = item.ranks_data?.[currentRank] || {};
+                hp = rData.hp || 0;
+                dmg = rData.dmg || 0;
+                arm = rData.arm || 0;
+                mLeast = rData.melee_least || 0;
+                mBest = rData.melee_best || 0;
+                m2400 = rData.melee_2400 || 0;
+                rLeast = rData.ranged_least || 0;
+                rBest = rData.ranged_best || 0;
+                r2400 = rData.ranged_2400 || 0;
+                bestLeast = rData.best_least || 0;
+                bestBest = rData.best_best || 0;
+                best2400 = rData.best_2400 || 0;
+                actSkill = rData.active_skill;
+                actSkill2 = rData.active_skill_2;
+                passSkill = rData.passive_skill;
+            } else {
+                hp = item.hp || 0;
+                dmg = item.dmg || 0;
+                arm = item.arm || 0;
+                mLeast = item.melee_least || 0;
+                mBest = item.melee_best || 0;
+                m2400 = item.melee_2400 || 0;
+                rLeast = item.ranged_least || 0;
+                rBest = item.ranged_best || 0;
+                r2400 = item.ranged_2400 || 0;
+                bestLeast = item.best_least || 0;
+                bestBest = item.best_best || 0;
+                best2400 = item.best_2400 || 0;
+                actSkill = item.active_skill;
+                actSkill2 = item.active_skill_2;
+                passSkill = item.passive_skill;
+            }
+
+            // 三维栏
+            const statsColHtml = `
+                <div class="stat-badge-group">
+                    <div class="stat-item stat-item-hp"><span>生命 HP</span><span>${hp ? hp.toLocaleString() : '-'}</span></div>
+                    <div class="stat-item stat-item-dmg"><span>伤害 DMG</span><span>${dmg ? dmg.toLocaleString() : '-'}</span></div>
+                    <div class="stat-item stat-item-arm"><span>护甲 Armor</span><span>${arm ? arm.toLocaleString() : '-'}</span></div>
+                </div>
+            `;
+
+            // 武器与攻坚伤害栏
+            let weaponsHtml = [];
+            if (item.melee) {
+                const prof = item.melee.profile;
+                weaponsHtml.push(`
+                    <div class="weapon-card">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><b>近战</b> <span class="dmg-badge" style="background-color: ${prof.color};">${prof.name}</span> (${prof.pr}% 穿透)</span>
+                            <span class="fw-bold">${item.melee.hits} 段命中</span>
+                        </div>
+                        <div class="text-secondary small d-flex justify-content-between">
+                            <span>底伤: <b>${mLeast.toLocaleString()}</b></span>
+                            <span>满伤: <b>${mBest.toLocaleString()}</b></span>
+                            <span>2400甲伤: <b>${m2400.toLocaleString()}</b></span>
+                        </div>
+                    </div>
+                `);
+            }
+            if (item.ranged) {
+                const prof = item.ranged.profile;
+                weaponsHtml.push(`
+                    <div class="weapon-card">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><b>远程 (射程 ${item.ranged.range})</b> <span class="dmg-badge" style="background-color: ${prof.color};">${prof.name}</span> (${prof.pr}% 穿透)</span>
+                            <span class="fw-bold">${item.ranged.hits} 段命中</span>
+                        </div>
+                        <div class="text-secondary small d-flex justify-content-between">
+                            <span>底伤: <b>${rLeast.toLocaleString()}</b></span>
+                            <span>满伤: <b>${rBest.toLocaleString()}</b></span>
+                            <span>2400甲伤: <b>${r2400.toLocaleString()}</b></span>
+                        </div>
+                    </div>
+                `);
+            }
+
+            const burstHtml = `
+                <div class="burst-highlight d-flex justify-content-between">
+                    <span>最佳底伤: <b>${bestLeast.toLocaleString()}</b></span>
+                    <span>最佳满伤: <b>${bestBest.toLocaleString()}</b></span>
+                    <span title="面对2400护甲Boss的实战单次回合造成的伤害">🔨 2400高甲实战伤: <b class="text-danger">${best2400.toLocaleString()}</b></span>
+                </div>
+            `;
+
+            let weaponColContent = '';
+            if (!item.melee && !item.ranged) {
+                weaponColContent = `
+                    <div class="p-2 text-center rounded" style="background:#f8fafc; border:1px dashed #cbd5e1;">
+                        <span class="badge bg-secondary mb-1">🚜 支援战争兵器</span>
+                        <div class="text-secondary small">无常规武器平A攻击，专注于战场火力压制与弹药主动技能释放。</div>
+                    </div>
+                `;
+            } else {
+                weaponColContent = `${weaponsHtml.join('')}${burstHtml}`;
+            }
+
+            // 技能栏
+            let skillsHtml = [];
+            const hasDualAct = Boolean(actSkill2 && actSkill2.name);
+
+            if (actSkill && actSkill.name) {
+                const act1Title = hasDualAct ? `⚡ 主动一: 【${actSkill.name}】` : `⚡ 主动: 【${actSkill.name}】`;
+                skillsHtml.push(`
+                    <div class="ability-box act">
+                        <div class="ability-title">
+                            <span>${act1Title}</span>
+                            <span class="badge bg-danger" style="font-size:0.7rem;">Lv.${actSkill.level || 60}</span>
+                        </div>
+                        <div class="ability-desc">${actSkill.desc || '暂无描述'}</div>
+                    </div>
+                `);
+            }
+            if (actSkill2 && actSkill2.name) {
+                skillsHtml.push(`
+                    <div class="ability-box act">
+                        <div class="ability-title">
+                            <span>⚡ 主动二: 【${actSkill2.name}】</span>
+                            <span class="badge bg-danger" style="font-size:0.7rem;">Lv.${actSkill2.level || 60}</span>
+                        </div>
+                        <div class="ability-desc">${actSkill2.desc || '暂无描述'}</div>
+                    </div>
+                `);
+            }
+            if (passSkill && passSkill.name) {
+                skillsHtml.push(`
+                    <div class="ability-box pass">
+                        <div class="ability-title">
+                            <span>🛡️ 被动: 【${passSkill.name}】</span>
+                            <span class="badge bg-primary" style="font-size:0.7rem;">Lv.${passSkill.level || 60}</span>
+                        </div>
+                        <div class="ability-desc">${passSkill.desc || '暂无描述'}</div>
+                    </div>
+                `);
+            }
+            if (item.equip_skill && item.equip_skill.name) {
+                skillsHtml.push(`
+                    <div class="ability-box equip">
+                        <div class="ability-title">
+                            <span>💎 专属圣物/装备技能: 【${item.equip_skill.name}】</span>
+                            <span class="badge bg-warning text-dark" style="font-size:0.7rem;">Lv.10</span>
+                        </div>
+                        <div class="ability-desc">${item.equip_skill.desc || ''}</div>
+                    </div>
+                `);
+            }
+
+            const tr = `
+                <tr class="hero-row">
+                    <td class="text-center text-muted fw-bold">${idx + 1}</td>
+                    <td>
+                        <div class="fw-bold text-dark fs-6 mb-1">${item.name}</div>
+                        <div class="unit-id mb-1">${item.id}</div>
+                        <div class="mb-1">
+                            <span class="badge-fac ${facClass}">${item.alliance_name} · ${item.faction_name}</span>
+                            <span class="badge bg-light text-dark border ms-1" style="font-size:0.74rem;">🏃 移动 ${item.movement || 2}</span>
+                            ${item.range > 1 ? `<span class="badge bg-light text-primary border ms-1" style="font-size:0.74rem;">🏹 射程 ${item.range}</span>` : ''}
+                        </div>
+                        <div>${traitsHtml}</div>
+                    </td>
+                    <td>${statsColHtml}</td>
+                    <td>${weaponColContent}</td>
+                    <td>${skillsHtml.join('') || '<span class="text-muted small">无特殊技能记录</span>'}</td>
+                    <td class="text-center">
+                        ${currentUnitType === 'hero' ? `<button class="btn btn-outline-primary btn-sm btn-view-growth" data-hero-id="${item.id}" title="查看全品阶成长对比">成长</button>` : '-'}
+                    </td>
+                </tr>
+            `;
+            tbody.append(tr);
+        });
+    }
+
+    // 弹出成长对比模态框
+    function openGrowthModal(heroId) {
+        const hero = manifestData.heroes.find(h => h.id === heroId);
+        if (!hero) return;
+
+        $('#growthModalTitle').text(`📈 ${hero.name} (${hero.id}) - 全品阶成长属性对比`);
+        const body = $('#growthModalBody');
+        body.empty();
+
+        const presets = manifestData.meta.rank_presets || [];
+        let rowsHtml = presets.map(p => {
+            const rData = hero.ranks_data?.[p.id] || {};
+            return `
+                <tr>
+                    <td class="fw-bold text-primary">${p.label}</td>
+                    <td class="text-success fw-bold">${(rData.hp || 0).toLocaleString()}</td>
+                    <td class="text-danger fw-bold">${(rData.dmg || 0).toLocaleString()}</td>
+                    <td class="text-info fw-bold">${(rData.arm || 0).toLocaleString()}</td>
+                    <td>${(rData.best_least || 0).toLocaleString()}</td>
+                    <td class="fw-bold">${(rData.best_best || 0).toLocaleString()}</td>
+                    <td class="text-danger fw-bold">${(rData.best_2400 || 0).toLocaleString()}</td>
+                </tr>
+            `;
+        }).join('');
+
+        const mRanks = hero.ranks_data?.mythic2 || {};
+        const isWarMachine = Boolean(hero.is_war_machine || (mRanks.active_skill_2 && mRanks.active_skill_2.name));
+
+        let skillCardLeftHtml = '';
+        let skillCardRightHtml = '';
+
+        if (isWarMachine) {
+            skillCardLeftHtml = `
+                <div class="card p-3 bg-light border-0">
+                    <div class="fw-bold text-danger mb-2">⚡ 主动技能一: 【${mRanks.active_skill?.name || '无'}】</div>
+                    <div class="small text-secondary" style="line-height: 1.6;">${mRanks.active_skill?.desc || '暂无详细描述'}</div>
+                </div>
+            `;
+            skillCardRightHtml = `
+                <div class="card p-3 bg-light border-0">
+                    <div class="fw-bold text-danger mb-2">⚡ 主动技能二: 【${mRanks.active_skill_2?.name || '无'}】</div>
+                    <div class="small text-secondary" style="line-height: 1.6;">${mRanks.active_skill_2?.desc || '暂无详细描述'}</div>
+                </div>
+            `;
+        } else {
+            skillCardLeftHtml = `
+                <div class="card p-3 bg-light border-0">
+                    <div class="fw-bold text-danger mb-2">⚡ 主动技能: 【${mRanks.active_skill?.name || '无'}】</div>
+                    <div class="small text-secondary" style="line-height: 1.6;">${mRanks.active_skill?.desc || '暂无详细描述'}</div>
+                </div>
+            `;
+            skillCardRightHtml = `
+                <div class="card p-3 bg-light border-0">
+                    <div class="fw-bold text-primary mb-2">🛡️ 被动技能: 【${mRanks.passive_skill?.name || '无'}】</div>
+                    <div class="small text-secondary" style="line-height: 1.6;">${mRanks.passive_skill?.desc || '暂无详细描述'}</div>
+                </div>
+            `;
+        }
+
+        const tableHtml = `
+            ${isWarMachine ? '<div class="alert alert-info py-2 mb-3 small">🚜 <b>战争兵器支援单位说明:</b> 战争兵器在战场上作为支援火力，无常规三维面板与普攻，伤害完全依赖弹药技能释放。其技能效果与伤害随军衔与星级加成持续提升。</div>' : ''}
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-hover growth-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>品阶 / 军衔 (等级与星级)</th>
+                            <th>生命值 HP</th>
+                            <th>基础伤害 DMG</th>
+                            <th>护甲值 Armor</th>
+                            <th>最佳底伤</th>
+                            <th>最佳满伤</th>
+                            <th>2400高甲实战伤</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    ${skillCardLeftHtml}
+                </div>
+                <div class="col-md-6 mb-3">
+                    ${skillCardRightHtml}
+                </div>
+            </div>
+        `;
+
+        body.html(tableHtml);
+        const modal = new bootstrap.Modal(document.getElementById('growthModal'));
+        modal.show();
+    }
+
+    // 初始化页面事件与数据
+    function initApp(data) {
+        manifestData = data;
+
+        // 顶栏指标统计
+        const heroes = manifestData.heroes || [];
+        const impCount = heroes.filter(h => h.alliance_id === 'Imperial').length;
+        const chaosCount = heroes.filter(h => h.alliance_id === 'Chaos').length;
+        const xenosCount = heroes.filter(h => h.alliance_id === 'Xenos').length;
+
+        $('#statTotalHeroes').text(`${heroes.length} 位`);
+        $('#statImperial').text(`${impCount} 位`);
+        $('#statChaos').text(`${chaosCount} 位`);
+        $('#statXenos').text(`${xenosCount} 位`);
+
+        $('#tabCountHero').text(heroes.length);
+        $('#tabCountSummon').text(manifestData.summons?.length || 0);
+        $('#tabCountNpc').text(manifestData.npcs?.length || 0);
+
+        // 初始化派系列表
+        updateFactionOptions($('#allianceFilter').val());
+
+        // 渲染主表
+        renderTable();
+
+        // 绑定事件
+        $('#searchInput').on('input', renderTable);
+        $('#allianceFilter').on('change', function () {
+            updateFactionOptions($(this).val());
+            renderTable();
+        });
+        $('#factionFilter, #damageFilter, #rangeFilter, #sortSelector').on('change', renderTable);
+
+        // 品阶选择切换
+        $('#rankSelector').on('change', function () {
+            const txt = $(this).find('option:selected').text();
+            $('#currentRankLabel').text(txt.split(' ')[0] + ' ' + txt.split(' ')[1]);
+            renderTable();
+        });
+
+        // 单位类型切换 Tab
+        $('.cat-nav-btn').on('click', function () {
+            $('.cat-nav-btn').removeClass('active');
+            $(this).addClass('active');
+            currentUnitType = $(this).data('unit-type');
+            updateFactionOptions($('#allianceFilter').val());
+            renderTable();
+        });
+
+        // 快捷特性过滤
+        $('.btn-trait-filter').on('click', function () {
+            const trait = $(this).data('trait');
+            if (selectedTrait === trait) {
+                selectedTrait = '';
+                $(this).removeClass('active');
+            } else {
+                $('.btn-trait-filter').removeClass('active');
+                $(this).addClass('active');
+                selectedTrait = trait;
+            }
+            renderTable();
+        });
+
+        // 顶部指标卡片快捷过滤
+        $('.stat-card').on('click', function () {
+            const alliance = $(this).data('filter-alliance');
+            $('#allianceFilter').val(alliance).trigger('change');
+        });
+
+        // 重置按钮
+        $('#resetFilters').on('click', function () {
+            $('#searchInput').val('');
+            $('#allianceFilter').val('');
+            $('#damageFilter').val('');
+            $('#rangeFilter').val('');
+            $('#sortSelector').val('default');
+            $('.btn-trait-filter').removeClass('active');
+            selectedTrait = '';
+            updateFactionOptions('');
+            renderTable();
+        });
+
+        // 点击成长对比按钮
+        $(document).on('click', '.btn-view-growth', function () {
+            const hid = $(this).data('hero-id');
+            openGrowthModal(hid);
+        });
+    }
+
+    $(document).ready(function () {
+        if (window.HEROES_MANIFEST && window.HEROES_MANIFEST.heroes) {
+            initApp(window.HEROES_MANIFEST);
+            return;
+        }
+
+        // 回退加载 JSON 文件
+        $.ajax({
+            url: "json/heroes_manifest.json",
+            dataType: "json",
+            success: function (data) {
+                initApp(data);
+            },
+            error: function () {
+                $.getJSON("../output/heroes_manifest.json", function (data) {
+                    initApp(data);
+                }).fail(function () {
+                    console.warn("未能通过 ajax 加载 heroes_manifest.json，请确认文件路径");
+                });
+            }
+        });
+    });
+</script>
+<!-- 引入本地 Bootstrap Bundle JS 支持模态框等交互 -->
+<script src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

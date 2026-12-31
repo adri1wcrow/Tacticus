@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>商人商品概率表</title>
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $.getJSON("json/GameConfig.json", function (configs) {
+                let gameConfig = configs.clientGameConfig;
+                let products = gameConfig.shop.merchants.elderShop.products;
+                let days = ["MON","TUE","WED","THU","FRI","SAT","SUN"];
+                let table = "<table border='1'><thead><tr><th>格子/天</th>";
+                for (let d = 0; d < 7; d++) table += `<th>${days[d]}</th>`;
+                table += "</tr></thead><tbody>";
+                for (let i = 0; i < products.length; i++) {
+                    if(i!=4)continue;
+                    table += `<tr><td>格子${i + 1}</td>`;
+                    for (let d = 0; d < 7; d++) {
+                        let dayProducts = products[i].filter(p => {
+                            // day字段为0-6，0为周一
+                            return p.cronSchedule.indexOf(days[d])!=-1;
+                        });
+                        // 合并reward相同的商品
+                        let merged = {};
+                        for (let p of dayProducts) {
+<!--                            if ("conditions" in p && "maxPowerLevel" in p.conditions) {-->
+<!--                                // 过滤掉有最大等级限制的商品-->
+<!--                                continue;-->
+<!--                            }-->
+<!--                            if ("conditions" in p){-->
+<!--                                let cond = JSON.stringify(p.conditions);-->
+<!--                                if (cond.indexOf("abilityToken")!=-1 && cond.indexOf("abilityTokenLegendary")==-1){-->
+<!--                                    continue;-->
+<!--                                }-->
+<!--                            }-->
+                            let rewardKey = p.reward;//.split(":")[0]; // 只按reward的类型合并
+                            if (!merged[rewardKey]) {
+                                merged[rewardKey] = {
+                                    condition: JSON.stringify(p.conditions) || "无条件",
+                                    reward: p.reward,
+                                    cost: p.cost,
+                                    weight: p.weight || 0
+                                };
+                            } else { // if (!("conditions" in p) || JSON.stringify(p.conditions) === merged[rewardKey].condition) 
+                                merged[rewardKey].weight += (p.weight || 0);
+                            }
+                        }
+                        let mergedList = Object.values(merged);
+                        let totalWeight = mergedList.reduce((sum, p) => sum + (p.weight || 0), 0);
+                        let cell = "";
+                        if (mergedList.length === 0) {
+                            cell = "-";
+                        } else {
+                            for (let p of mergedList) {
+                                console.log(p, totalWeight);
+                                let prob = totalWeight > 0 ? (p.weight / totalWeight * 100).toFixed(2) : "-";
+                                let reward = p.reward && p.reward.name ? p.reward.name : JSON.stringify(p.reward);
+                                let cost = p.cost ? (p.cost.type+":"+p.cost.amount) : "-";
+                                cell += `<div><b>${reward}</b><br>概率: ${prob}%<br>价格: ${cost}</div>`;
+                            }
+                        }
+                        table += `<td>${cell}</td>`;
+                    }
+                    table += "</tr>";
+                }
+                table += "</tbody></table>";
+                $("#merchantsTable").html(table);
+            });
+        });
+    </script>
+</head>
+<body>
+<h2>商人商品概率表</h2>
+<div id="merchantsTable"></div>
+</body>
+</html>

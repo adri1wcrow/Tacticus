@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公会战赛季记录</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: #1e293b;
+            background: #f1f5f9;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 28px 20px 48px;
+        }
+        main {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        h1 {
+            margin: 0 0 8px;
+            color: #0f172a;
+            font-size: 1.7rem;
+        }
+        #status {
+            margin: 0 0 18px;
+            color: #64748b;
+        }
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+        .boss-image {
+            display: block;
+            width: 112px;
+            height: 64px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            object-fit: cover;
+        }
+        .team {
+            display: flex;
+            gap: 5px;
+        }
+        .hero-image {
+            width: 46px;
+            height: 46px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #e2e8f0;
+            object-fit: cover;
+        }
+        .number {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+        .performance {
+            margin-top: 3px;
+            color: #64748b;
+            font-size: 0.78rem;
+        }
+        .evaluation {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 5px 9px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .evaluation-good {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .evaluation-power {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .evaluation-composition {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+        .evaluation-gameplay {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .evaluation-unknown {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .error {
+            color: #b91c1c;
+        }
+        @media (max-width: 700px) {
+            body {
+                padding: 20px 12px 32px;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            th,
+            td {
+                padding: 8px;
+            }
+            .boss-image {
+                width: 88px;
+                height: 52px;
+            }
+            .hero-image {
+                width: 38px;
+                height: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>公会战赛季记录</h1>
+    <p id="status" role="status">正在加载赛季数据…</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">Boss</th>
+                <th scope="col">玩家</th>
+                <th scope="col">队伍</th>
+                <th scope="col" class="number">Power</th>
+                <th scope="col" class="number">Damage dealt</th>
+                <th scope="col" class="number">Expect damage (Boss)</th>
+                <th scope="col" class="number">Expect damage (Team)</th>
+                <th scope="col">评价</th>
+            </tr>
+            </thead>
+            <tbody id="records"></tbody>
+        </table>
+    </div>
+</main>
+<script>
+    const spriteAliases = {
+        astraPrimarisPsy: "astra_psyker",
+        bloodDeathCompany: "blood_deathcompany",
+        custoBladeChampion: "custo_bladechampion",
+        custoVexilusPraetor: "custo_vexilus",
+        eldarAutarch: "aelda_autarch",
+        eldarFarseer: "aelda_farseer",
+        eldarLhykhis: "aelda_lhykhis",
+        orksRuntherd: "orkss_runtherd",
+        orksWarboss: "orkss_warboss",
+        spaceBlackmane: "space_ragnar",
+        tauAunShi: "tauta_aunshi",
+        thousInfernalMaster: "thous_infernal"
+    };
+
+    const rarityOrder = { Legendary: 0, Mythic: 1 };
+    const bossTypeOrder = { Boss: 0, SideBoss: 1 };
+    const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const integerFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+    const percentFormat = new Intl.NumberFormat("en-US", {
+        style: "percent",
+        maximumFractionDigits: 1
+    });
+    const evaluationThreshold = 0.9;
+
+    function bossParts(record) {
+        const [stage, type, rarity, bossId] = record.bossKey.split("|");
+        return {
+            stage: Number.parseInt(stage, 10),
+            type,
+            rarity,
+            bossId: bossId || ""
+        };
+    }
+
+    function compareRecords(a, b) {
+        const aBoss = bossParts(a);
+        const bBoss = bossParts(b);
+        const rarityDifference = (rarityOrder[aBoss.rarity] ?? 2) - (rarityOrder[bBoss.rarity] ?? 2);
+        if (rarityDifference !== 0) return rarityDifference;
+
+        const stageDifference = aBoss.stage - bBoss.stage;
+        if (stageDifference !== 0) return stageDifference;
+
+        const typeDifference = (bossTypeOrder[aBoss.type] ?? 2) - (bossTypeOrder[bBoss.type] ?? 2);
+        if (typeDifference !== 0) return typeDifference;
+
+        const bossDifference = aBoss.bossId.localeCompare(bBoss.bossId, "en", {
+            numeric: true,
+            sensitivity: "base"
+        });
+        if (bossDifference !== 0) return bossDifference;
+
+        const damageDifference = Number(b.damageDealt) - Number(a.damageDealt);
+        if (Number.isFinite(damageDifference) && damageDifference !== 0) {
+            return damageDifference;
+        }
+        return String(a.displayName).localeCompare(String(b.displayName));
+    }
+
+    function formatNumber(value, formatter) {
+        const number = Number(value);
+        return Number.isFinite(number) ? formatter.format(number) : "—";
+    }
+
+    function calculateAverageDamageByBossKey(records) {
+        const totals = new Map();
+        for (const record of records) {
+            const damage = Number(record.damageDealt);
+            if (!Number.isFinite(damage)) continue;
+
+            const stats = totals.get(record.bossKey) || { total: 0, count: 0 };
+            stats.total += damage;
+            stats.count += 1;
+            totals.set(record.bossKey, stats);
+        }
+
+        const averages = new Map();
+        for (const [bossKey, stats] of totals) {
+            averages.set(bossKey, stats.total / stats.count);
+        }
+        return averages;
+    }
+
+    function makeDamageCell(record, averageDamage) {
+        const cell = document.createElement("td");
+        cell.className = "number";
+
+        const damageValue = document.createElement("div");
+        damageValue.textContent = formatNumber(record.damageDealt, integerFormat);
+        cell.appendChild(damageValue);
+
+        const ratioValue = document.createElement("div");
+        ratioValue.className = "performance";
+        const damage = Number(record.damageDealt);
+        ratioValue.textContent = Number.isFinite(damage) && averageDamage > 0
+            ? percentFormat.format(damage / averageDamage)
+            : "—";
+        ratioValue.title = "当前伤害 / 同一 Boss 的平均伤害";
+        cell.appendChild(ratioValue);
+        return cell;
+    }
+
+    function evaluateRecord(record, averageDamage) {
+        const damage = Number(record.damageDealt);
+        const bossPerformance = Number(record.performanceBoss);
+        const teamPerformance = Number(record.performanceTeam);
+        if (
+            !Number.isFinite(damage) ||
+            !Number.isFinite(averageDamage) ||
+            averageDamage <= 0 ||
+            !Number.isFinite(bossPerformance) ||
+            !Number.isFinite(teamPerformance)
+        ) {
+            return { label: "数据不足，无法评价", className: "evaluation-unknown" };
+        }
+
+        const damageRatio = damage / averageDamage;
+        const bossPasses = bossPerformance >= evaluationThreshold;
+        const teamPasses = teamPerformance >= evaluationThreshold;
+        const damagePasses = damageRatio >= evaluationThreshold;
+
+        if (damagePasses && bossPasses && teamPasses) {
+            return { label: "表现很好", className: "evaluation-good" };
+        }
+        if (!teamPasses) {
+            return { label: "打法需要调整", className: "evaluation-gameplay" };
+        }
+        if (!bossPasses) {
+            return { label: "队伍组合需要调整", className: "evaluation-composition" };
+        }
+        return { label: "建议提高战力", className: "evaluation-power" };
+    }
+
+    function makeEvaluationCell(record, averageDamage) {
+        const cell = document.createElement("td");
+        const evaluation = evaluateRecord(record, averageDamage);
+        const badge = document.createElement("span");
+        badge.className = "evaluation " + evaluation.className;
+        badge.textContent = evaluation.label;
+        cell.appendChild(badge);
+        return cell;
+    }
+
+    function makePerformanceCell(damage, performance) {
+        const cell = document.createElement("td");
+        cell.className = "number";
+
+        const damageValue = document.createElement("div");
+        damageValue.textContent = formatNumber(damage, numberFormat);
+        cell.appendChild(damageValue);
+
+        const performanceValue = document.createElement("div");
+        performanceValue.className = "performance";
+        const performanceNumber = Number(performance);
+        performanceValue.textContent = Number.isFinite(performanceNumber)
+            ? percentFormat.format(performanceNumber)
+            : "—";
+        cell.appendChild(performanceValue);
+        return cell;
+    }
+
+    function heroSpriteName(heroId) {
+        if (spriteAliases[heroId]) return spriteAliases[heroId];
+        const spriteName = heroId.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+        return spriteName.startsWith("tau_") ? "tauta_" + spriteName.slice(4) : spriteName;
+    }
+
+    function makeImage(src, alt, className, fallbackSrc) {
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = alt;
+        image.className = className;
+        image.loading = "lazy";
+        image.addEventListener("error", function onImageError() {
+            image.removeEventListener("error", onImageError);
+            if (fallbackSrc) image.src = fallbackSrc;
+            else image.hidden = true;
+        });
+        return image;
+    }
+
+    function makeRecordRow(record, bossImages, averageDamageByBossKey) {
+        const parts = bossParts(record);
+        const row = document.createElement("tr");
+        row.title = record.displayName + (record.guild ? " · " + record.guild : "");
+
+        const bossCell = document.createElement("td");
+        const bossImage = bossImages[parts.bossId];
+        const bossUrl = bossImage
+            ? bossImage.imageUrl
+            : "https://tacticus-raidman.com/boss_images/" + encodeURIComponent(parts.bossId) + ".png";
+        bossCell.appendChild(makeImage(
+            bossUrl,
+            bossImage ? bossImage.name : (parts.bossId || "Boss 图片"),
+            "boss-image"
+        ));
+        row.appendChild(bossCell);
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = record.displayName || "—";
+        row.appendChild(nameCell);
+
+        const teamCell = document.createElement("td");
+        const team = document.createElement("div");
+        team.className = "team";
+        for (const heroId of String(record.heroKey || "").split(",").filter(Boolean)) {
+            const sprite = heroSpriteName(heroId);
+            const spriteUrl = "../resource/Sprite/ui_image_portrait_" +
+                encodeURIComponent(sprite) + "_01.png";
+            const fallbackUrl = "../resource/Sprite/ui_icon_default_avatar.png";
+            team.appendChild(makeImage(spriteUrl, heroId, "hero-image", fallbackUrl));
+        }
+        teamCell.appendChild(team);
+        row.appendChild(teamCell);
+
+        const powerCell = document.createElement("td");
+        powerCell.className = "number";
+        powerCell.textContent = formatNumber(record.power, integerFormat);
+        row.appendChild(powerCell);
+
+        const averageDamage = averageDamageByBossKey.get(record.bossKey);
+        row.appendChild(makeDamageCell(record, averageDamage));
+        row.appendChild(makePerformanceCell(
+            record.expectDamageDealtBoss,
+            record.performanceBoss
+        ));
+        row.appendChild(makePerformanceCell(
+            record.expectDamageDealtTeam,
+            record.performanceTeam
+        ));
+        row.appendChild(makeEvaluationCell(record, averageDamage));
+        return row;
+    }
+
+    async function loadSeason() {
+        const status = document.getElementById("status");
+        try {
+            const [seasonResponse, imageResponse] = await Promise.all([
+                fetch("json/season.json"),
+                fetch("json/boss_images.json")
+            ]);
+            if (!seasonResponse.ok) throw new Error("season.json HTTP " + seasonResponse.status);
+            if (!imageResponse.ok) throw new Error("boss_images.json HTTP " + imageResponse.status);
+            const [data, imageCache] = await Promise.all([
+                seasonResponse.json(),
+                imageResponse.json()
+            ]);
+            if (!data || !Array.isArray(data.records)) {
+                throw new Error("season.json 不包含 records 数组");
+            }
+            if (!imageCache || !imageCache.bosses) {
+                throw new Error("boss_images.json 不包含 bosses 映射");
+            }
+
+            data.records.sort(compareRecords);
+            const averageDamageByBossKey = calculateAverageDamageByBossKey(data.records);
+            const rows = document.createDocumentFragment();
+            for (const record of data.records) {
+                rows.appendChild(makeRecordRow(record, imageCache.bosses, averageDamageByBossKey));
+            }
+            document.getElementById("records").appendChild(rows);
+            status.textContent = "赛季 " + data.season + " · " + data.records.length +
+                " 条记录 · 已加载 " + Object.keys(imageCache.bosses).length + " 个 Boss 图片映射";
+        } catch (error) {
+            status.textContent = "加载赛季数据失败：" + error.message +
+                "。请通过本地 HTTP 服务器打开此页面。";
+            status.classList.add("error");
+        }
+    }
+
+    loadSeason();
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  </meta>
+  <style>
+    td,
+    th {
+      border: 1px solid black;
+    }
+    .lane1{
+      width: 64px;
+      background-color: rgba(100,255,100,0.5);
+    }
+    .lane2{
+      width: 64px;
+      background-color: rgba(250,255,100,0.5);
+    }
+    .lane3{
+      width: 64px;
+      background-color: rgba(255,100,100,0.5);
+    }
+  </style>
+  <script src="js/jquery-3.4.1.min.js"></script>
+  <script src="scripts/dict_cn.js"></script>
+  <script>
+    let baseName = "seasonal_spring_2024";
+    let target = "season_spring_2024_event";
+    let premiumMissionsId = "Spring2024PremiumMissionChain";
+    $(document).ready(function () {
+      $.getJSON("https://tacticus.cdn.bcebos.com/json/I2Languages_zh-CN.json", function (text) {
+        let textDict = normalizeText(text);
+        $.getJSON("https://tacticus.cdn.bcebos.com/json/GameConfig.json", function (configs) {
+          let gameConfig = configs.clientGameConfig;
+          let excel;
+          // let serverConfig = configs.serverGameConfig;
+          let events = gameConfig.liveEvents.idunLiveEventConfigs;
+          for (let event of events) {
+            if (event.eventName != target) {
+              continue;
+            }
+            let type = event.eventType;
+            let name = event.eventName;
+            let id = event.visualId;
+            excel = seasonalEvent(gameConfig, event, type, name, id, textDict);
+            printout(excel);
+          }
+        });
+      });
+    });
+    function seasonalEvent(gameConfig, e, type, name, id, textDict) {
+      let excel = new Array();
+      let resource = e.resourceId;
+      let progressId = e.rewardProgressId;
+      let heroId = e.promotedUnitId;
+      let shopId = e.shopSegmentId;
+      // "maxPayouts": {
+      //     "points": {
+      //         "freeMissions": 2000,
+      //         "premiumMissions": 500
+      //     },
+      //     "ec": {
+      //         "milestones": 2255,
+      //         "freeOffers": 30,
+      //         "premiumOffers": 1610,
+      //         "syncPvp": 120,
+      //         "linearHeroEvent": 700
+      //     }
+      // },
+      let maxPayouts = e.maxPayouts;
+
+      let pointSource = new Array();
+      pointSource[0] = new Array();
+      pointSource[0][0] = "货币来源";
+      pointSource[0][1] = "通行证:"+maxPayouts.ec.milestones;
+      pointSource[0][2] = "免费礼包:"+maxPayouts.ec.freeOffers;
+      pointSource[0][3] = "氪金:"+maxPayouts.ec.premiumOffers;
+      pointSource[0][4] = "锦标赛:"+maxPayouts.ec.syncPvp;
+      pointSource[0][5] = "英雄活动:"+maxPayouts.ec.linearHeroEvent;
+      setExcel(excel, 0, 0, pointSource);
+
+      let products = gameConfig.shop.products;
+      let moneyProducts = gameConfig.shop.realMoneyProducts;
+      let costList = [];
+      for(let seg of gameConfig.shop.segments){
+        if(seg.segmentId == shopId){
+          let totalCostCurrency = 0;
+          let i = 0;
+          for(let cid of seg.productSets[0].products){
+            totalCostCurrency += products[cid].cost.amount;
+            costList[i] = totalCostCurrency;
+            i++;
+          }
+        }
+      }
+
+      let costInfo = [];
+      costInfo[0] = [];
+      costInfo[0][0] = "宝箱花费货币";
+      for(let idx = costList.length - 5, i=1; idx < costList.length; idx++, i++){
+        costInfo[0][i] = "宝箱"+(idx+1)+":"+costList[idx];
+      }
+
+      setExcel(excel, 0, 1, costInfo);
+
+      let progressList = gameConfig.loot.tieredProgressRewards[progressId];
+      let maxProgress = 0;
+      let progressTotalReward = 0;
+      for(let progressReward of progressList){
+        if(progressReward.chestRewardId.indexOf(resource)!=-1){
+          maxProgress = progressReward.requiredProgress;
+          progressTotalReward += Number(progressReward.chestRewardId.substring(progressReward.chestRewardId.indexOf(":")+1));
+        }
+      }
+      let premiumMissionsReward = 0;
+      let premiumMissionsList = gameConfig.quests.groups.seasonal_seasonal_premium.quests;
+      for(let pm of premiumMissionsList){
+        if(pm.locaKey == premiumMissionsId){
+          premiumMissionsReward+=getReward(pm.rewards,"Currency");
+        }
+      }
+      
+      let progressInfo = new Array();
+      progressInfo[0] = new Array();
+      progressInfo[0][0] = "通行证点数";
+      progressInfo[0][1] = "免费:" + maxPayouts.points.freeMissions;
+      progressInfo[0][2] = "氪金:" + maxPayouts.points.premiumMissions;
+      progressInfo[0][3] = "货币所需点数:" + maxProgress;
+      progressInfo[0][4] = "通行证货币:" + progressTotalReward;
+      progressInfo[0][5] = "氪金任务货币:" + premiumMissionsReward;
+      setExcel(excel, 0, 2, progressInfo);
+
+
+      let events = gameConfig.liveEvents.idunLiveEventConfigs;
+      for (let event of events) {
+        if (event.eventType == "linearHeroEvent") {
+          if(event.unitId == heroId) {
+            let lheInfo = linearHeroEvent(gameConfig, event, event.eventType, event.eventName, event.visualId, textDict);
+            setExcel(excel, 0, 3, lheInfo);
+          }
+        }
+      }
+
+      let purchaseEvents = gameConfig.liveEvents.idunLiveEventConfigs;
+      let purchases = {};
+      for(let pe of purchaseEvents){
+        if(pe.eventType=="offer" && pe.eventName.indexOf(baseName+"_day")!=-1){
+          let idx = pe.eventName.indexOf("day");
+          let day = pe.eventName.substring(idx, idx+5);
+          if("productId" in pe&&pe.productId!="product_empty_not_free"){
+            purchases[day]={
+              "money": pe.costAmount==0?"免费":("黑石:"+pe.costAmount),
+              "currency": getReward(products[pe.productId]['rewards'], "Currency")
+            }
+          }
+          if("realMoneyProductId" in pe){
+            let pro = moneyProducts[pe.realMoneyProductId]
+            purchases[day]={
+              "money": pro.price/100+"刀",
+              "currency": getReward(pro['rewards'], "Currency")
+            }
+          }
+        }
+      }
+      let pidx=1;
+      let purchaseInfo = new Array();
+      purchaseInfo[0]=[];
+      purchaseInfo[0][0]="每日宝箱";
+      for(let d in purchases){
+        purchaseInfo[0][pidx] = d+":价格"+purchases[d].money+",货币"+purchases[d].currency;
+        pidx++;
+      }
+      setExcel(excel, 0, 4, purchaseInfo);
+      return excel;
+    }
+    function releaseEvent(gameConfig, e, type, name, id, textDict) {
+      let heroId = e.unlockableHero.heroId;
+      let rarity = e.unlockableHero.baseRarity;
+      let rankId = e.leaderboardId;
+      let scorePoints = e.scorePoints;
+      let excel = new Array();
+      let hero = gameConfig.units.lineup[heroId];
+      let heroDesc = new Array();
+      // let schedule = schedulers['scheduler_group_'+name];
+      // let startTime = new Date(schedule['schedulers'][0]['startDate'])
+      heroDesc[0] = "新英雄发布: " + trans(heroId + "_ShortName", textDict)+"-"+trans(heroId+"_Title", textDict);
+      // heroDesc[1] = "开始时间: "+(startTime.getMonth()+1)+"月"+startTime.getDate()+"日";
+      heroDesc[1] = new Array();
+      heroDesc[1][0] = "稀有度: " + trans("ColouredRarityName_" + rarity, textDict);
+      heroDesc[1][1] = "派系: " + trans("Faction_" + hero.FactionId, textDict);
+      setExcel(excel, 0, 0, heroDesc);
+
+
+      let questId = e.questId;
+      let quests = getQuests(gameConfig, questId, textDict);
+      setExcel(excel, 0, 3, quests);
+      // heroDesc[3][1] = "射程:" + hero.Range;
+      // heroDesc[3][0] = "攻击类型:" + trans(hero.DamageType, dmgDict);
+      // heroDesc[3][1] = "护甲类型:" + trans(hero.ArmorType, dmgDict);
+      return excel;
+    }
+    
+    function linearHeroEvent(gameConfig, e, type, name, id, textDict) {
+      let heroId = e.unitId;
+      let excel = new Array();
+      let hero = gameConfig.units.lineup[heroId];
+      let heroDesc = new Array();
+      // let schedule = schedulers['scheduler_group_'+name];
+      // let startTime = new Date(schedule['schedulers'][0]['startDate'])
+      heroDesc[0] = new Array();
+      heroDesc[0][0] = "英雄冒险: " + trans(heroId + "_ShortName", textDict)+"-"+trans(heroId+"_Title", textDict);
+      // heroDesc[1] = "开始时间: "+(startTime.getMonth()+1)+"月"+startTime.getDate()+"日";
+      
+      let i=1
+      let chestMap = {};
+      for(let m of e.milestones){
+        if(m.chestId in chestMap){
+          chestMap[m.chestId]++;
+        }else {
+          chestMap[m.chestId] = 1;
+        }
+      }
+
+      let chests = gameConfig.loot.chests;  
+
+      for(let cid in chestMap){
+        heroDesc[0][i] = chestMap[cid]+"x"+getChestReward(chests[cid][0])
+        i++;
+      }
+      return heroDesc;
+    }
+
+    function getChestReward(chest){
+      let currency = getReward(chest.rewards,"Currency");
+      let shards = getReward(chest.rewards,"shards");
+      return chest.type+"->货币:"+currency+",碎片"+shards;
+    }
+    function getSegments(segments, name){
+      for(let seg of segments){
+        if(seg.segmentId!=name) continue;
+        return seg
+      }
+    }
+    function getEvent(events, name) {
+      for (let event of events) {
+        if (event.eventType==name) {
+          return event;
+        }
+      }
+    }
+    function printout(excel) {
+      let table = $("#tbody");
+      for (let row of excel) {
+        let length = 0;
+        let tr = "<tr>";
+        for (let c of row) {
+          tr += "<td>";
+          if (c != undefined) {
+            tr += c;
+          }
+          tr += "</td>";
+        }
+        tr += "</tr>";
+        table.append(tr);
+      }
+    }
+    function normalizeText(text){
+      let dict = {};
+      for(let t of text['mSource']['mTerms']){
+        let name = t['Term'];
+        let n = "";
+        if(name.indexOf("Abilities")==0){
+          n = name.substring(10);
+        }else if(name.indexOf("Units/")==0){
+          n = name.substring(6);
+        }else if(name.indexOf("UnitDetails/")==0){
+          n = name.substring(12);
+        }else if(name.indexOf("Traits/")==0){
+          n = name;
+        }else if(name.indexOf("S/Ability") == 0){
+          n = name;
+        }
+        if(n!=""){
+          if(!(n in dict)){
+            dict[n]=[];
+          }
+          dict[n] = dict[n].concat(t['Languages']);
+        }
+      }
+
+      for(let n in dict){
+        let arr = dict[n];
+        for(let i in arr){
+          arr[i]=arr[i].replace(/<\/style>/g,"</span>").replace(/<style/g,"<span class");
+          arr[i]=arr[i].replace(/<\/color>/g,"</span>").replace(/<color=/g,"<span class=color:");
+          arr[i]=arr[i].replace(/<\/link>/g,"</span>").replace(/<link/g,"<span class");
+        }
+      }
+      return dict;
+    }
+    function trans(key, map){
+      if(key in map){
+        return map[key];
+      }
+      return key;
+    }
+    function getReward(reward, name){
+      for(let r of reward){
+        if(r.indexOf(name)!=-1){
+          return Number(r.substring(r.indexOf(":")+1));
+        }
+      }
+      return 0;
+    }
+    function setExcel(excel, startX, startY, contents) {
+      for (let i = excel.length; i < startY + 1; i++) {
+        excel.push(new Array());
+      }
+      for (let i = 0; i < contents.length; i++) {
+        if (typeof (contents[i]) == "string") {
+          let x = startX;
+          let y = startY + i;
+          if (y + 1 > excel.length) {
+            excel.push(new Array());
+          }
+          excel[y][x] = contents[i];
+        } else {
+          for (let j = 0; j < contents[i].length; j++) {
+            let x = startX + j;
+            let y = startY + i;
+            if (y + 1 > excel.length) {
+              excel.push(new Array());
+            }
+            excel[y][x] = contents[i][j];
+          }
+        }
+      }
+    }
+
+  </script>
+</head>
+
+<body>
+  <table>
+    <tbody id="tbody">
+    </tbody>
+  </table>
+</body>
+
+</html>

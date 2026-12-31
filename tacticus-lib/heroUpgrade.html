@@ -1,0 +1,260 @@
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	</meta>
+	<script src="js/jquery-3.4.1.min.js"></script>
+	<script src="scripts/dict_cn.js"></script>
+  <style>
+    table,th, td
+      {
+          border: 1px solid black;
+      }
+  </style>
+	<script>
+		$(document).ready(function () {
+			$.getJSON("https://tacticus.cdn.bcebos.com/json/I2Languages_zh-CN.json", function (text) {
+        let textDict = normalizeText(text);
+        $.getJSON("https://tacticus.cdn.bcebos.com/json/GameConfig.json", function (configs) {
+          let gameConfig = configs.clientGameConfig;
+          let upgrades = gameConfig.upgrades;
+          let heroes = gameConfig.units.lineup;
+          let piercing = gameConfig.units.damageProfiles;
+          let stamineDict = getStamineDict(gameConfig.battles.campaigns);
+          for(let item in stamineDict){
+            console.log(trans(item+"_name", textDict)+":"+stamineDict[item])
+          }
+          let no = 1;
+          for(let id in heroes){
+            let hero = heroes[id];
+            if(hero.activeAbilities[0]=="ComingSoonActive"){continue;}
+            let tr = "<tr>";
+            tr += "<td>"+ no++ +"</td>";
+            tr += "<td>"+trans(id+"_ShortName", textDict)+"-"+trans(id+"_Title", textDict)+"</td>";
+            tr += "<td>"+trans("Faction_"+hero.FactionId, textDict)+"</td>";
+            tr += setUpgrades(hero.upgrades, textDict, gameConfig.upgrades, stamineDict);
+            tr += "</tr>"
+            $("#tbody").append(tr);
+          }
+        });
+			});
+		});
+
+    function setUpgrades(upgrades, textDict, upgradeDict, stamineDict){
+      let tr = "";
+      let allUpgrades = {}
+      let epicStamine = 0;
+      let legendStamine = 0;
+      let mythicStamine = 0;
+      let unknown = "";
+      for(let i in upgrades){
+        if(i == 18) break;
+        let up = upgrades[i];
+        let upDict = {}
+        for(let j in up){
+          let u = up[j];
+          let fd = flatUpgrades(u, upgradeDict, 1);
+          upDict = mergeDict(upDict, fd);
+        }
+        //allUpgrades = mergeDict(allUpgrades, upDict)
+        let text = dictToText(upDict, textDict);
+        let stamine = 0;
+        for(let upg in upDict) {
+          if(upg in stamineDict){
+            stamine += stamineDict[upg]*upDict[upg];
+          } else {
+            console.log(upg);
+            unknown += trans(upg+"_name", textDict) + ": " + upDict[upg];
+          } 
+        }
+        if(i < 14) epicStamine += stamine;
+        if(i < 17) legendStamine += stamine;
+        mythicStamine += stamine;
+        tr+="<td>"+text+"体力: "+Number(stamine).toFixed(0)+"</td>";
+      }
+      // tr+="<td>"+dictToText(allUpgrades, textDict)+"</td>";
+      tr = "<td>" + "史诗:" + Number(epicStamine).toFixed(0)
+                  + "<br/>传说:" + Number(legendStamine).toFixed(0) 
+                  + "<br/>神话:" + Number(mythicStamine).toFixed(0) + (unknown.length>0? "<br/>无掉落: " + unknown:"")
+           + "</td>" + tr;
+      return tr;
+    }
+
+    function flatUpgrades(up, upgradeDict, times){
+      let flatDict = {}
+      let u = upgradeDict[up];
+      if("crafting" in u){
+        for(let i in u["crafting"]){
+          let c = u["crafting"][i];
+          let d = flatUpgrades(c.id, upgradeDict, c.amount);
+          flatDict = mergeDict(flatDict, d);
+        }
+      } else {
+        flatDict[up] = 1;
+      }
+
+      if(times!=1){
+        for(let i in flatDict){
+          flatDict[i]=times*flatDict[i];
+        }
+      }
+      return flatDict;
+    }
+
+    function getStamineDict(campaigns){
+      let d = {};
+      for(let camp in campaigns){
+        let campDict = stamineDictFromCampaign(campaigns[camp]);
+        for(let key in campDict){
+          if(!(key in d) || Number(d[key])>Number(campDict[key])){
+            console.log(camp, key, d[key],campDict[key])
+            d[key]=campDict[key];
+          }
+        }
+      }
+      return d;
+    }
+    function stamineDictFromCampaign(campaign){
+      let d = {}
+      for(let c of campaign){
+        for(let battle of c['battles']){
+          if(!('staminaCost' in battle)){
+            continue
+          }
+          let upg
+          let drop = 0;
+          for(let b of battle['loot']['base']){
+            if(b.indexOf('upg')!=-1){
+              upg = b;
+              drop++;
+            }
+          }
+          if('chanceOf' in battle['loot'] && battle['loot']['chanceOf'].indexOf('upg')!=-1){
+            let chance = battle['loot']['chanceOf'].split("%");
+            upg = chance[0];
+            let per = chance[1].split('/');
+            drop+=per[0]/per[1];
+          }
+          if(drop == 0){
+            continue;
+          }
+          let cost = battle['staminaCost']
+          let stamine = Number(cost / drop).toFixed(2);
+          if(upg in d){
+            if(stamine<d[upg]){
+              d[upg] = stamine;  
+            }
+          } else {
+            d[upg] = stamine;
+          }
+        }
+      }
+      return d;
+    }
+
+    function dictToText(upDict, textDict){
+      let text = "";
+      for(let j in upDict){
+        text+=trans(j+"_name", textDict)+": "+upDict[j] + "<br/>";
+      }
+      return text;
+    }
+
+    function mergeDict(dict1, dict2){
+      for(let i in dict2){
+        if(i in dict1){
+          dict1[i]=dict1[i]+Number(dict2[i]);
+        }else {
+          dict1[i]=Number(dict2[i])
+        }
+      }
+      return dict1;
+    }
+
+    function inArray(n, arr){
+      for(let x of arr){
+        if(n == x) return true;
+      }
+      return false;
+    }
+    function trans(key, map){
+      if(key in map){
+        return map[key];
+      }
+      return key;
+    }
+		function toPercent(value) {
+			return Number(value * 100).toFixed(0) + '%';
+		}
+    function normalizeText(text){
+      let dict = {};
+      for(let t of text['mSource']['mTerms']){
+        let name = t['Term'];
+        let n = "";
+        if(name.indexOf("Abilities")==0){
+          n = name.substring(10);
+        }else if(name.indexOf("Units/")==0){
+          n = name.substring(6);
+        }else if(name.indexOf("UnitDetails/")==0){
+          n = name.substring(12);
+        }else if(name.indexOf("Traits/")==0){
+          n = name;
+        }else if(name.indexOf("Upgrades/")==0){
+          n = name.substring(9);
+        }else if(name.indexOf("S/Ability") == 0){
+          n = name;
+        }
+        if(n!=""){
+          if(!(n in dict)){
+            dict[n]=[];
+          }
+          dict[n] = dict[n].concat(t['Languages']);
+        }
+      }
+
+      for(let n in dict){
+        let arr = dict[n];
+        for(let i in arr){
+          arr[i]=arr[i].replace(/<\/style>/g,"</span>").replace(/<style/g,"<span class");
+          arr[i]=arr[i].replace(/<\/color>/g,"</span>").replace(/<color=/g,"<span class=color:");
+          arr[i]=arr[i].replace(/<\/link>/g,"</span>").replace(/<link/g,"<span class");
+        }
+      }
+      return dict;
+    }
+	</script>
+</head>
+
+<body>
+	<table>
+		<thead>
+			<tr>
+        <th>序号</th>
+        <th>名字</th>
+        <th>阵营</th>
+        <th>总体力</th>
+        <th>石1</th>
+        <th>石2</th>
+        <th>石3</th>
+        <th>铁1</th>
+        <th>铁2</th>
+        <th>铁3</th>
+        <th>铜1</th>
+        <th>铜2</th>
+        <th>铜3</th>
+        <th>银1</th>
+        <th>银2</th>
+        <th>银3</th>
+        <th>金1</th>
+        <th>金2</th>
+        <th>金3</th>
+        <th>钻1</th>
+        <th>钻2</th>
+        <th>钻3</th>
+			</tr>
+		</thead>
+		<tbody id="tbody">
+		</tbody>
+	</table>
+</body>
+</html>

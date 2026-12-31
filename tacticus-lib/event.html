@@ -1,0 +1,205 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <script src="js/base.js"></script>
+    <script src="js/parseUtils.js"></script>
+    <script>
+        $(document).ready(function () {
+            $.getJSON("https://tacticus.cdn.bcebos.com/json/I2Languages_zh-CN.json", function (text) {
+                let textDict = normalizeText(text);
+                $.getJSON("https://tacticus.cdn.bcebos.com/json/GameConfig.json", function (configs) {
+                    let gameConfig = configs.clientGameConfig;
+                    // let serverConfig = configs.serverGameConfig;
+                    let events = gameConfig.liveEvents.idunLiveEventConfigs;
+                    for (let event of events) {
+                        if (event.eventType === 'battleEndReward' || event.eventType === "offer") {
+                            continue;
+                        }
+                        let type = event.eventType;
+                        let name = event.eventName;
+                        // let schedulers = serverConfig.liveEventsConfig.liveEventSchedulerGroups.schedulers
+                        let id = event.visualId;
+                        let excel;
+                        switch (type) {
+                            case "heroReleaseEvent":
+                                excel = releaseEvent(gameConfig, event, type, name, id, textDict);
+                                break;
+                            case "linearHeroEvent":
+                                excel = linearHeroEvent(gameConfig, event, type, name, id, textDict);
+                                break;
+                            case "legendaryHeroEvent":
+                                excel = legendEvent(gameConfig, event, type, name, id, textDict)
+                                break;
+                            default:
+                                console.log("unknown event " + type);
+                                continue;
+                        }
+                        printout(excel);
+                    }
+                });
+            });
+        });
+
+        function legendEvent(gameConfig, e, type, name, id, textDict) {
+            let heroId = e.unlockableHero.heroId;
+            let rarity = e.unlockableHero.baseRarity;
+            let hero = gameConfig.units.lineup[heroId];
+            // let schedule = schedulers['scheduler_'+name];
+            // if (schedule == undefined) {
+            //   schedule=schedulers['scheduler_'+name+'_again'];
+            // }
+            // let startTime = new Date(schedule['schedulers'][0]['startDate'])
+            let excel = new Array();
+            let heroDesc = new Array();
+
+            heroDesc[0] = "传说之路: " + trans(heroId + "_ShortName", textDict) + "-" + trans(heroId + "_Title", textDict);
+            // heroDesc[1] = "开始时间: "+(startTime.getMonth()+1)+"月"+startTime.getDate()+"日";
+            setExcel(excel, 0, 0, heroDesc);
+            return excel
+        }
+
+        function releaseEvent(gameConfig, e, type, name, id, textDict) {
+            let heroId = e.unlockableHero.heroId;
+            let rarity = e.unlockableHero.baseRarity;
+            let rankId = e.leaderboardId;
+            let scorePoints = e.scorePoints;
+            let excel = new Array();
+            let hero = gameConfig.units.lineup[heroId];
+            let heroDesc = new Array();
+            // let schedule = schedulers['scheduler_group_'+name];
+            // let startTime = new Date(schedule['schedulers'][0]['startDate'])
+            heroDesc[0] = "新英雄发布: " + trans(heroId + "_ShortName", textDict) + "-" + trans(heroId + "_Title", textDict);
+            // heroDesc[1] = "开始时间: "+(startTime.getMonth()+1)+"月"+startTime.getDate()+"日";
+            heroDesc[1] = new Array();
+            heroDesc[1][0] = "稀有度: " + trans("ColouredRarityName_" + rarity, textDict);
+            heroDesc[1][1] = "派系: " + trans("Faction_" + hero.FactionId, textDict);
+            setExcel(excel, 0, 0, heroDesc);
+
+
+            let questId = e.questId;
+            let quests = getQuests(gameConfig, questId, textDict);
+            setExcel(excel, 0, 3, quests);
+            // heroDesc[3][1] = "射程:" + hero.Range;
+            // heroDesc[3][0] = "攻击类型:" + trans(hero.DamageType, dmgDict);
+            // heroDesc[3][1] = "护甲类型:" + trans(hero.ArmorType, dmgDict);
+            return excel;
+        }
+
+        function getQuests(gameConfig, questId, textDict) {
+            let quests = new Array();
+            quests[0] = "任务列表";
+            i = 1;
+            let groups = gameConfig.quests.groups;
+            for (let g in groups) {
+                let group = groups[g];
+                if (group.quests.length == 0) continue;
+                if (group.quests[0].name != questId) continue;
+                for (let quest of group.quests) {
+                    quests[i] = new Array();
+                    quests[i][0] = i;
+                    for (let j in quest.tasks) {
+                        quests[i][j * 1 + 1] = parseQuest(quest.tasks[j], textDict);
+                    }
+                    i++;
+                }
+            }
+            return quests;
+        }
+
+        function linearHeroEvent(gameConfig, e, type, name, id, textDict) {
+            let heroId = e.unitId;
+            let excel = new Array();
+            let hero = gameConfig.units.lineup[heroId];
+            let heroDesc = new Array();
+            // let schedule = schedulers['scheduler_group_'+name];
+            // let startTime = new Date(schedule['schedulers'][0]['startDate'])
+            heroDesc[0] = "英雄冒险: " + trans(heroId + "_ShortName", textDict) + "-" + trans(heroId + "_Title", textDict);
+            // heroDesc[1] = "开始时间: "+(startTime.getMonth()+1)+"月"+startTime.getDate()+"日";
+            heroDesc[1] = new Array();
+            heroDesc[1][0] = "派系: ";
+            let i = 1
+            for (let f of e.allowedFactions) {
+                heroDesc[1][i] = trans("Faction_" + f, textDict);
+                i++;
+            }
+            setExcel(excel, 0, 0, heroDesc);
+
+
+            let tiers = e.tiers;
+            let levels = getLevels(gameConfig, tiers, textDict);
+            setExcel(excel, 0, 3, levels);
+            return excel;
+        }
+
+        function getLevels(gameConfig, tiers, textDict) {
+            let resp = new Array();
+            resp[0] = "关卡列表";
+            let i = 1;
+            for (let tier of tiers) {
+                for (let battle of tier.battles) {
+                    resp[i] = new Array();
+                    resp[i][0] = i;
+                    for (let j in battle.Objectives) {
+                        resp[i][j * 1 + 1] = parseQuest(battle.Objectives[j], textDict);
+                    }
+                    i++;
+                }
+            }
+            return resp;
+        }
+
+        function setExcel(excel, startX, startY, contents) {
+            for (let i = excel.length; i < startY + 1; i++) {
+                excel.push(new Array());
+            }
+            for (let i = 0; i < contents.length; i++) {
+                if (typeof (contents[i]) == "string") {
+                    let x = startX;
+                    let y = startY + i;
+                    if (y + 1 > excel.length) {
+                        excel.push(new Array());
+                    }
+                    excel[y][x] = contents[i];
+                } else {
+                    for (let j = 0; j < contents[i].length; j++) {
+                        let x = startX + j;
+                        let y = startY + i;
+                        if (y + 1 > excel.length) {
+                            excel.push(new Array());
+                        }
+                        excel[y][x] = contents[i][j];
+                    }
+                }
+            }
+        }
+
+        function printout(excel) {
+            let table = $("#tbody");
+            for (let row of excel) {
+                let length = 0;
+                let tr = "<tr>";
+                for (let c of row) {
+                    tr += "<td>";
+                    if (c !== undefined) {
+                        tr += c;
+                    }
+                    tr += "</td>";
+                }
+                tr += "</tr>";
+                table.append(tr);
+            }
+        }
+
+    </script>
+    <title></title>
+</head>
+
+<body>
+<table>
+    <tbody id="tbody">
+    </tbody>
+</table>
+</body>
+
+</html>
