@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神话任务战术分类图鉴 - Tacticus</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 24px 0 60px;
+            color: #1e293b;
+        }
+        .header-title {
+            color: #0f172a;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .stat-card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        .filter-panel {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .table-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+        }
+        .table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-top: none;
+            vertical-align: middle;
+        }
+        .quest-row {
+            transition: background-color 0.1s;
+        }
+        .quest-row:hover {
+            background-color: #f8fafc;
+        }
+        .quest-id {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.76rem;
+            color: #64748b;
+        }
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+            margin-bottom: 4px;
+            font-size: 0.84rem;
+        }
+        .hero-fac {
+            font-size: 0.75rem;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+        .desc-box {
+            background-color: #f8fafc;
+            border-radius: 0 6px 6px 0;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+        .desc-box.cat-power {
+            border-left: 3px solid #ef4444;
+        }
+        .desc-box.cat-skill {
+            border-left: 3px solid #f59e0b;
+        }
+        .desc-box.cat-endurance {
+            border-left: 3px solid #10b981;
+        }
+        .tag-pill {
+            font-size: 0.74rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-right: 4px;
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+        .tag-limit {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .tag-limit-turn {
+            background-color: #ffedd5;
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+        }
+        .tag-limit-endurance {
+            background-color: #d1fae5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        .tag-agnostic {
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .agnostic-box {
+            background-color: #fffbeb;
+            border: 1px dashed #f59e0b;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.81rem;
+            color: #92400e;
+            line-height: 1.45;
+        }
+        .reward-item {
+            font-size: 0.82rem;
+            line-height: 1.45;
+            margin-bottom: 3px;
+        }
+        .reward-item:last-child {
+            margin-bottom: 0;
+        }
+        .cat-nav-btn {
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.15s ease-in-out;
+        }
+        .cat-nav-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .cat-nav-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .cat-nav-btn.btn-cat-power.active {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+        .cat-nav-btn.btn-cat-skill.active {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
+        .cat-nav-btn.btn-cat-endurance.active {
+            background: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid px-4">
+    <!-- 顶栏标题 -->
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="header-title mb-1">🎯 《战锤40K：战术》神话任务战术分类与全英雄图鉴</h2>
+            <p class="text-muted mb-0">深度解析 119 位英雄全部 595 个神话任务，按【强度型】、【技巧型】、【耐力型】三大类别结构化检索与对比。</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="heroStat.html" class="btn btn-outline-primary btn-sm">⚔️ 全英雄属性图鉴</a>
+            <a href="relic.html" class="btn btn-outline-success btn-sm">🛡️ 全圣物图鉴</a>
+        </div>
+    </div>
+
+    <!-- 概览指标卡片 -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-primary text-white p-3" data-filter-cat="">
+                <div class="small text-white-50">全神话任务总数</div>
+                <div class="h3 mb-0 fw-bold" id="statTotal">595 个</div>
+                <div class="small text-white-50 mt-1">涵盖 119 位英雄 (共 5 阶段)</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-danger text-white p-3" data-filter-cat="强度型">
+                <div class="small text-white-50">💥 强度型 (限1回合/1场·数值爆发)</div>
+                <div class="h3 mb-0 fw-bold" id="statPower">120 个</div>
+                <div class="small text-white-50 mt-1">单回合高额伤害输出 / 大量治疗</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-warning text-dark p-3" data-filter-cat="技巧型">
+                <div class="small text-dark-50">🎯 技巧型 (限1回合/1场·机制条件)</div>
+                <div class="h3 mb-0 fw-bold" id="statSkill">231 个</div>
+                <div class="small text-dark-50 mt-1">多段命中 / 状态下击杀 / 召唤战术</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card bg-success text-white p-3" data-filter-cat="耐力型">
+                <div class="small text-white-50">🛡️ 耐力型 (不限场次·跨战役累计)</div>
+                <div class="h3 mb-0 fw-bold" id="statEndurance">244 个</div>
+                <div class="small text-white-50 mt-1">总伤害累积 / 百人击破 / 超量击杀</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="filter-panel">
+        <!-- 分类快捷标签 -->
+        <div class="mb-3 d-flex align-items-center flex-wrap">
+            <span class="fw-bold me-2 text-secondary small">任务分类:</span>
+            <button class="cat-nav-btn active" data-cat="" id="btnCatAll">全部任务 (595)</button>
+            <button class="cat-nav-btn btn-cat-power" data-cat="强度型" id="btnCatPower">💥 强度型 (120)</button>
+            <button class="cat-nav-btn btn-cat-skill" data-cat="技巧型" id="btnCatSkill">🎯 技巧型 (231)</button>
+            <button class="cat-nav-btn btn-cat-endurance" data-cat="耐力型" id="btnCatEndurance">🛡️ 耐力型 (244)</button>
+            <span class="border-start mx-2 my-1" style="height: 20px;"></span>
+            <button class="cat-nav-btn btn-cat-special" id="btnAbilityOnly" data-special="ability">⚡ 技能效果专属 (<span id="statAbilityCount">28</span>)</button>
+            <button class="cat-nav-btn btn-cat-special" id="btnAgnosticOnly" data-special="agnostic">👥 全队通用·不限英雄 (<span id="statAgnosticCount">6</span>)</button>
+        </div>
+
+        <div class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <input type="text" id="searchInput" class="form-control" placeholder="🔍 搜索英雄、阵营、技能效果、状态或关键词...">
+            </div>
+            <div class="col-md-2">
+                <select id="allianceFilter" class="form-control">
+                    <option value="">全部大阵营</option>
+                    <option value="Imperial">帝国 (Imperial)</option>
+                    <option value="Chaos">混沌 (Chaos)</option>
+                    <option value="Xenos">异形 (Xenos)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select id="factionFilter" class="form-control">
+                    <option value="">全部细分派系</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select id="stepFilter" class="form-control">
+                    <option value="">全部任务阶段</option>
+                    <option value="1">第 1 步 (初始任务)</option>
+                    <option value="2">第 2 步</option>
+                    <option value="3">第 3 步</option>
+                    <option value="4">第 4 步</option>
+                    <option value="5">第 5 步 (最终升阶)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button id="resetFilters" class="btn btn-outline-secondary w-100">重置筛选条件</button>
+            </div>
+            <div class="col-md-1 text-end text-muted small">
+                显示: <span id="filteredCount" class="fw-bold text-dark">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务数据大表格 -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 4%;">#</th>
+                        <th style="width: 17%;">任务类别与机制</th>
+                        <th style="width: 17%;">所属英雄与阵营</th>
+                        <th style="width: 9%;">任务阶段</th>
+                        <th style="width: 32%;">任务目标中文描述与战术特别说明</th>
+                        <th style="width: 21%;">阶段结算奖励</th>
+                    </tr>
+                </thead>
+                <tbody id="questTableBody">
+                    <tr><td colspan="6" class="text-center py-4 text-muted">正在加载神话任务分类数据...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 优先读取本地 Manifest JS 脚本（支持 file:// 协议双击直接打开） -->
+<script src="data/mythic_quests_manifest.js"></script>
+<script>
+    let allQuests = [];
+    let factionMap = {};
+    let currentSelectedCat = "";
+    let currentSpecialFilter = "";
+
+    const categoryBadgeMap = {
+        '强度型': { badge: 'badge bg-danger text-white', class: 'cat-power', icon: '💥' },
+        '技巧型': { badge: 'badge bg-warning text-dark', class: 'cat-skill', icon: '🎯' },
+        '耐力型': { badge: 'badge bg-success text-white', class: 'cat-endurance', icon: '🛡️' }
+    };
+
+    const allianceColorMap = {
+        'Imperial': 'text-primary',
+        'Chaos': 'text-danger',
+        'Xenos': 'text-success'
+    };
+
+    function initFactions(quests) {
+        factionMap = {};
+        quests.forEach(q => {
+            if (!factionMap[q.faction_id]) {
+                factionMap[q.faction_id] = {
+                    id: q.faction_id,
+                    name: q.faction_name,
+                    alliance_id: q.alliance_id
+                };
+            }
+        });
+
+        updateFactionDropdown();
+    }
+
+    function updateFactionDropdown(selectedAlliance = '') {
+        const select = $('#factionFilter');
+        const prevVal = select.val();
+        select.empty();
+        select.append('<option value="">全部细分派系</option>');
+
+        const sorted = Object.values(factionMap).filter(f => {
+            if (selectedAlliance && f.alliance_id !== selectedAlliance) return false;
+            return true;
+        }).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
+
+        sorted.forEach(f => {
+            select.append(`<option value="${f.id}">${f.name}</option>`);
+        });
+
+        if (prevVal && select.find(`option[value="${prevVal}"]`).length > 0) {
+            select.val(prevVal);
+        }
+    }
+
+    function renderTable() {
+        const tbody = $('#questTableBody');
+        tbody.empty();
+
+        const search = $('#searchInput').val().trim().toLowerCase();
+        const allianceFilter = $('#allianceFilter').val();
+        const factionFilter = $('#factionFilter').val();
+        const stepFilter = $('#stepFilter').val();
+        const catFilter = currentSelectedCat;
+        const specialFilter = currentSpecialFilter;
+
+        let filtered = allQuests.filter(q => {
+            if (catFilter && q.category !== catFilter) return false;
+            if (specialFilter === 'ability' && !q.ability_effect_type) return false;
+            if (specialFilter === 'agnostic' && !q.is_hero_agnostic) return false;
+            if (allianceFilter && q.alliance_id !== allianceFilter) return false;
+            if (factionFilter && q.faction_id !== factionFilter) return false;
+            if (stepFilter && String(q.step) !== stepFilter) return false;
+
+            if (search) {
+                const fullText = `${q.hero_name} ${q.hero_title} ${q.faction_name} ${q.alliance_name} ${q.category} ${q.sub_type} ${q.ability_effect_type || ''} ${q.ability_effect_name || ''} ${q.description} ${q.rewards_text}`.toLowerCase();
+                if (!fullText.includes(search)) return false;
+            }
+
+            return true;
+        });
+
+        $('#filteredCount').text(filtered.length);
+
+        if (filtered.length === 0) {
+            tbody.html('<tr><td colspan="6" class="text-center py-4 text-muted">未找到匹配的神话任务条目</td></tr>');
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        filtered.forEach((q, idx) => {
+            const catInfo = categoryBadgeMap[q.category] || { badge: 'badge bg-secondary', class: 'cat-endurance', icon: '📝' };
+            const allianceColor = allianceColorMap[q.alliance_id] || 'text-dark';
+
+            let limitTagClass = 'tag-limit';
+            if (q.limit_tag.includes('回合')) limitTagClass = 'tag-limit-turn';
+            else if (q.limit_tag.includes('不限')) limitTagClass = 'tag-limit-endurance';
+
+            let rewardsHtml = q.rewards.map(r => `<div class="reward-item">• ${r}</div>`).join('');
+
+            // 英雄技能效果标签
+            let abilityEffectHtml = '';
+            if (q.ability_effect_type) {
+                const isAct = q.ability_effect_type === '主动技能效果';
+                const badgeClass = isAct ? 'badge bg-primary text-white' : 'badge bg-info text-dark';
+                const icon = isAct ? '⚡' : '🛡️';
+                abilityEffectHtml = `<div class="mt-1"><span class="${badgeClass}"><span class="me-1">${icon}</span>${q.ability_effect_type}: ${q.ability_effect_name}</span></div>`;
+            }
+
+            // 不限出战英雄特别说明
+            let agnosticTagHtml = '';
+            let agnosticBoxHtml = '';
+            if (q.is_hero_agnostic) {
+                agnosticTagHtml = `<div class="mt-1"><span class="tag-pill tag-agnostic">👥 全队通用·不限英雄</span></div>`;
+                agnosticBoxHtml = `
+                    <div class="agnostic-box mt-2">
+                        <span class="fw-bold">💡 特别注明：</span>
+                        <span>任务条件未限定当前英雄出战击杀，队伍中任意友军击败带有该效果的敌人均可计入完成！</span>
+                    </div>
+                `;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = 'quest-row';
+            tr.innerHTML = `
+                <td class="text-center text-muted fw-bold">${idx + 1}</td>
+                <td>
+                    <div class="mb-1">
+                        <span class="${catInfo.badge}">${catInfo.icon} ${q.category}</span>
+                    </div>
+                    <div class="fw-semibold text-dark small mb-1">${q.sub_type}</div>
+                    <div><span class="tag-pill ${limitTagClass}">${q.limit_rule}</span></div>
+                    ${abilityEffectHtml}
+                    ${agnosticTagHtml}
+                </td>
+                <td>
+                    <div class="hero-chip">
+                        <b>${q.hero_name}</b>
+                        <span class="hero-fac ${allianceColor}">(${q.hero_title || q.faction_name})</span>
+                    </div>
+                    <div class="small text-muted">派系: <span class="fw-semibold text-dark">${q.faction_name}</span> · ${q.alliance_name}</div>
+                </td>
+                <td>
+                    <div class="fw-bold text-dark fs-6">${q.step_label}</div>
+                </td>
+                <td>
+                    <div class="desc-box ${catInfo.class}">
+                        <div class="text-dark">${q.description}</div>
+                        ${agnosticBoxHtml}
+                    </div>
+                </td>
+                <td>${rewardsHtml}</td>
+            `;
+            fragment.appendChild(tr);
+        });
+
+        tbody[0].appendChild(fragment);
+    }
+
+    function initApp(data) {
+        allQuests = data.quests || data.flat_quests || [];
+
+        // 更新计数
+        const total = allQuests.length;
+        const powerCount = allQuests.filter(q => q.category === '强度型').length;
+        const skillCount = allQuests.filter(q => q.category === '技巧型').length;
+        const enduranceCount = allQuests.filter(q => q.category === '耐力型').length;
+        const abilityCount = allQuests.filter(q => q.ability_effect_type).length;
+        const agnosticCount = allQuests.filter(q => q.is_hero_agnostic).length;
+
+        $('#statTotal').text(`${total} 个`);
+        $('#statPower').text(`${powerCount} 个`);
+        $('#statSkill').text(`${skillCount} 个`);
+        $('#statEndurance').text(`${enduranceCount} 个`);
+        $('#statAbilityCount').text(abilityCount);
+        $('#statAgnosticCount').text(agnosticCount);
+
+        $('#btnCatAll').text(`全部任务 (${total})`);
+        $('#btnCatPower').text(`💥 强度型 (${powerCount})`);
+        $('#btnCatSkill').text(`🎯 技巧型 (${skillCount})`);
+        $('#btnCatEndurance').text(`🛡️ 耐力型 (${enduranceCount})`);
+
+        initFactions(allQuests);
+        renderTable();
+
+        // 快捷分类按钮事件
+        $('.cat-nav-btn[data-cat]').on('click', function () {
+            $('.cat-nav-btn').removeClass('active');
+            $(this).addClass('active');
+            currentSelectedCat = $(this).data('cat') || "";
+            currentSpecialFilter = "";
+            renderTable();
+        });
+
+        // 技能效果/全队通用专属按钮事件
+        $('.cat-nav-btn[data-special]').on('click', function () {
+            $('.cat-nav-btn').removeClass('active');
+            $(this).addClass('active');
+            currentSelectedCat = "";
+            currentSpecialFilter = $(this).data('special') || "";
+            renderTable();
+        });
+
+        // 顶栏卡片点击事件
+        $('.stat-card').on('click', function () {
+            const cat = $(this).data('filter-cat');
+            currentSelectedCat = cat !== undefined ? cat : "";
+            currentSpecialFilter = "";
+            $('.cat-nav-btn').removeClass('active');
+            $(`.cat-nav-btn[data-cat="${currentSelectedCat}"]`).addClass('active');
+            renderTable();
+        });
+
+        // 联动事件
+        $('#searchInput').on('input', renderTable);
+        $('#allianceFilter').on('change', function () {
+            updateFactionDropdown($(this).val());
+            renderTable();
+        });
+        $('#factionFilter').on('change', renderTable);
+        $('#stepFilter').on('change', renderTable);
+
+        // 重置按钮
+        $('#resetFilters').on('click', function () {
+            $('#searchInput').val('');
+            $('#allianceFilter').val('');
+            updateFactionDropdown('');
+            $('#stepFilter').val('');
+            currentSelectedCat = "";
+            currentSpecialFilter = "";
+            $('.cat-nav-btn').removeClass('active');
+            $('.cat-nav-btn[data-cat=""]').addClass('active');
+            renderTable();
+        });
+    }
+
+    $(document).ready(function () {
+        if (window.MYTHIC_QUESTS_MANIFEST && window.MYTHIC_QUESTS_MANIFEST.quests) {
+            initApp(window.MYTHIC_QUESTS_MANIFEST);
+            return;
+        }
+
+        $.ajax({
+            url: "data/mythic_quests_classified.json",
+            dataType: "json",
+            success: function (data) {
+                initApp(data);
+            },
+            error: function () {
+                console.warn("未能通过 ajax 加载神话任务数据，请确认 json 文件存在");
+            }
+        });
+    });
+</script>
+</body>
+</html>

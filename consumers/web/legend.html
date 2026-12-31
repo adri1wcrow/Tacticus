@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tacticus 传说之路活动模拟与战略规划器 (LRE Planner)</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="data/I2Languages_zh-CN.js"></script>
+    <script src="data/GameConfig.js"></script>
+    <style>
+        :root {
+            --bg-base: #0b1120;
+            --bg-surface: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-alt: #182234;
+            --border-card: #334155;
+            --border-focus: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-sub: #cbd5e1;
+            --accent-gold: #f59e0b;
+            --accent-gold-glow: rgba(245, 158, 11, 0.25);
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --accent-red: #f43f5e;
+            --lane-alpha: #f43f5e;
+            --lane-beta: #f59e0b;
+            --lane-gamma: #10b981;
+        }
+
+        .text-muted {
+            color: #cbd5e1 !important;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 24px 16px 80px;
+            min-height: 100vh;
+        }
+
+        .container-fluid {
+            max-width: 1650px;
+        }
+
+        /* 顶部 Header */
+        .header-panel {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-panel::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 320px;
+            height: 100%;
+            background: radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .header-desc {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 0;
+        }
+
+        .hero-selector-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-card);
+        }
+
+        .hero-select-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .hero-select-control {
+            background-color: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            min-width: 280px;
+        }
+
+        .hero-select-control:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px var(--accent-gold-glow);
+        }
+
+        /* 英雄简报卡 */
+        .hero-meta-strip {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(51, 65, 85, 0.7);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meta-tag {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 0.84rem;
+            color: var(--text-sub);
+        }
+
+        .meta-tag strong {
+            color: #f8fafc;
+            margin-left: 5px;
+        }
+
+        .meta-badge-gold {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+        }
+
+        /* 标签导航 */
+        .nav-tabs-custom {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-card);
+            padding-bottom: 4px;
+        }
+
+        .nav-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 10px 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        .nav-tab-btn.active {
+            color: var(--accent-gold);
+            background: var(--bg-card);
+            border-color: var(--border-card) var(--border-card) transparent var(--border-card);
+            border-top: 3px solid var(--accent-gold);
+        }
+
+        /* 卡片容器 */
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .panel-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* 控制器控件组 */
+        .control-section {
+            margin-bottom: 20px;
+        }
+
+        .control-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pill-choice-btn {
+            background: #151f30;
+            border: 1px solid var(--border-card);
+            color: var(--text-sub);
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-choice-btn:hover {
+            background: #1e2c44;
+            color: var(--text-main);
+            border-color: #475569;
+        }
+
+        .pill-choice-btn.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.15));
+            border-color: var(--accent-gold);
+            color: #fbbf24;
+            box-shadow: 0 0 10px var(--accent-gold-glow);
+        }
+
+        .plan-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .plan-card {
+            background: #141d2d;
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .plan-card:hover {
+            border-color: #475569;
+            transform: translateY(-2px);
+        }
+
+        .plan-card.active {
+            border-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(245, 158, 11, 0.12));
+            box-shadow: 0 0 14px var(--accent-gold-glow);
+        }
+
+        .plan-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .plan-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .plan-badge {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            font-weight: 700;
+        }
+
+        .plan-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .plan-stats {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            border-top: 1px solid rgba(51, 65, 85, 0.6);
+            padding-top: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .plan-stats strong {
+            color: #38bdf8;
+        }
+
+        /* 实时大周期与自动生票雷达卡片 */
+        .live-tracker-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .live-tracker-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #10b981, #38bdf8);
+        }
+
+        .live-tracker-card .text-muted {
+            color: #cbd5e1 !important;
+        }
+
+        .tracker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .tracker-status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .pulse-dot-green {
+            background-color: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulseGreen 1.8s infinite;
+        }
+
+        .pulse-dot-blue {
+            background-color: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .tracker-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .tracker-kpi-item {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .tracker-kpi-label {
+            font-size: 0.84rem;
+            color: #e2e8f0;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tracker-kpi-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .tracker-kpi-sub {
+            font-size: 0.82rem;
+            color: #f1f5f9;
+            margin-top: 6px;
+        }
+
+        .tracker-kpi-sub strong {
+            color: #ffffff;
+        }
+
+        .tracker-interactive-strip {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.86rem;
+            color: #f8fafc;
+        }
+
+        .tracker-label-text {
+            color: #f1f5f9;
+            font-weight: 600;
+            font-size: 0.86rem;
+        }
+
+        .tracker-input-small {
+            background: #0b1120;
+            border: 1px solid #64748b;
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            width: 75px;
+            text-align: center;
+            outline: none;
+        }
+
+        .tracker-input-small:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+        }
+
+        .sim-slider-wrapper {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 12px;
+        }
+
+        /* 战斗票统计卡片 */
+        .token-summary-box {
+            background: #121b2d;
+            border: 1px solid #28394e;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .token-summary-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+            padding-bottom: 6px;
+        }
+
+        .token-stat-row {
+            font-size: 0.83rem;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .token-stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 核心结果卡片区 */
+        .result-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #1b263b 0%, #131c2e 100%);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card-highlight {
+            border-color: rgba(245, 158, 11, 0.5);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(245, 158, 11, 0.08) 100%);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-size: 1.95rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+
+        .kpi-value.gold {
+            color: #f59e0b;
+            text-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+        }
+
+        .kpi-value.cyan {
+            color: #38bdf8;
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin-top: 8px;
+            line-height: 1.35;
+        }
+
+        /* 路线建议卡片 */
+        .lane-advice-box {
+            background: #141f33;
+            border: 1px solid #27374d;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .lane-advice-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lane-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .lane-dot-alpha { background-color: var(--lane-alpha); box-shadow: 0 0 8px rgba(244, 63, 94, 0.6); }
+        .lane-dot-beta { background-color: var(--lane-beta); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+        .lane-dot-gamma { background-color: var(--lane-gamma); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+
+        /* 进度条 */
+        .progress-track-wrapper {
+            margin-top: 14px;
+        }
+
+        .progress-track-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .custom-progress-bar {
+            height: 10px;
+            background: #0b1120;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-card);
+        }
+
+        .custom-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #f59e0b);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        /* 全景矩阵表格 */
+        .matrix-table-responsive {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border-card);
+        }
+
+        .table-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            background: #111a2c;
+            margin-bottom: 0;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .table-matrix th {
+            background: #1a253a;
+            color: #94a3b8;
+            font-weight: 700;
+            padding: 12px 14px;
+            border: 1px solid var(--border-card);
+        }
+
+        .table-matrix td {
+            padding: 10px 14px;
+            border: 1px solid #233149;
+            color: #cbd5e1;
+            transition: all 0.15s ease;
+        }
+
+        .table-matrix tr:hover td {
+            background-color: rgba(30, 41, 59, 0.8);
+        }
+
+        .table-matrix .active-row td {
+            background-color: rgba(245, 158, 11, 0.08);
+        }
+
+        .table-matrix .active-cell {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18)) !important;
+            color: #f59e0b !important;
+            font-weight: 800 !important;
+            border: 2px solid var(--accent-gold) !important;
+            box-shadow: inset 0 0 10px rgba(245, 158, 11, 0.3);
+        }
+
+        /* 英雄适格度矩阵表格 */
+        .hero-checker-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        .hero-checker-table th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #1a263c;
+            color: #f1f5f9;
+            font-weight: 700;
+            padding: 10px 8px;
+            border-bottom: 2px solid var(--border-card);
+            border-right: 1px solid #243248;
+        }
+
+        .hero-checker-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid #1e2c42;
+            border-right: 1px solid #1e2c42;
+            color: #cbd5e1;
+            vertical-align: middle;
+        }
+
+        .hero-checker-table tr:hover td {
+            background-color: #172338;
+        }
+
+        .th-lane1 { background: rgba(244, 63, 94, 0.25) !important; color: #fda4af !important; }
+        .th-lane2 { background: rgba(245, 158, 11, 0.25) !important; color: #fde68a !important; }
+        .th-lane3 { background: rgba(16, 185, 129, 0.25) !important; color: #a7f3d0 !important; }
+
+        .cell-check-alpha { background: rgba(244, 63, 94, 0.18); color: #fb7185; font-weight: 800; font-size: 0.95rem; }
+        .cell-check-beta { background: rgba(245, 158, 11, 0.18); color: #fbbf24; font-weight: 800; font-size: 0.95rem; }
+        .cell-check-gamma { background: rgba(16, 185, 129, 0.18); color: #34d399; font-weight: 800; font-size: 0.95rem; }
+        .cell-disallowed { background: rgba(15, 23, 42, 0.75); color: #64748b; font-size: 0.75rem; }
+
+        .score-badge {
+            background: #334155;
+            color: #f8fafc;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .score-badge.high {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+        }
+
+        .score-badge.medium {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+        }
+
+        /* 关卡与波次卡片 */
+        .battle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 16px;
+        }
+
+        .battle-card {
+            background: #141e30;
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .battle-card:hover {
+            border-color: #475569;
+            transform: translateY(-2px);
+        }
+
+        .battle-card-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+            padding-bottom: 8px;
+        }
+
+        .wave-group-block {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(51, 65, 85, 0.45);
+            border-radius: 8px;
+            padding: 10px 12px 6px;
+            margin-bottom: 10px;
+        }
+
+        .wave-group-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .wave-group-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+            padding-bottom: 4px;
+        }
+
+        .wave-badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .wave-enemy-count {
+            font-size: 0.74rem;
+            color: #94a3b8;
+        }
+
+        .enemy-pill {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 5px 8px;
+            margin-bottom: 6px;
+            font-size: 0.79rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .enemy-name {
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .enemy-stats {
+            color: #94a3b8;
+            font-size: 0.74rem;
+        }
+
+        /* 逻辑原理详解卡 */
+        .explainer-box {
+            background: #131d2e;
+            border-left: 4px solid var(--accent-gold);
+            border-radius: 0 10px 10px 0;
+            padding: 18px 22px;
+            margin-top: 20px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-sub);
+        }
+
+        .explainer-box h6 {
+            color: #f59e0b;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .formula-tag {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            color: #38bdf8;
+        }
+
+        /* 加载指示遮罩 */
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(11, 17, 32, 0.9);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .spinner-custom {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #334155;
+            border-top: 4px solid var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .filter-input {
+            background: #141e30;
+            border: 1px solid var(--border-card);
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.86rem;
+            outline: none;
+        }
+
+        .filter-input:focus {
+            border-color: var(--accent-blue);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 加载遮罩 -->
+<div id="loadingOverlay">
+    <div class="spinner-custom"></div>
+    <div id="loadingStatus" style="font-weight: 600; color: #f8fafc; font-size: 1.05rem;">正在拉取 Tacticus 官方数据与汉化资源...</div>
+</div>
+
+<div class="container-fluid">
+    <!-- 顶栏区域 -->
+    <div class="header-panel">
+        <div class="header-title-box">
+            <div>
+                <div class="header-title">
+                    <span>⚡</span> TACTICUS 传说之路战略规划器 (LRE Planner)
+                </div>
+                <p class="header-desc">
+                    支持全期传说英雄自由切换 · 目标星级逆推 · 跨活动轮次与礼包组合收益精算 · 战斗票预算评估 · 英雄适用度匹配
+                </p>
+            </div>
+            <div class="hero-selector-wrapper">
+                <span class="hero-select-label">当前选择英雄活动:</span>
+                <select id="eventSelect" class="hero-select-control">
+                    <option value="">正在检索传说活动数据...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 英雄元数据与路线派系 -->
+        <div class="hero-meta-strip" id="heroMetaStrip">
+            <span class="meta-badge-gold" id="metaHeroTitle">传说英雄</span>
+            <span class="meta-tag">活动期数: <strong id="metaEventNum">-</strong></span>
+            <span class="meta-tag">官方轮次: <strong id="metaEventOrdinal">-</strong></span>
+            <span class="meta-tag">阵营: <strong id="metaFaction">-</strong></span>
+            <span class="meta-tag">Alpha线敌军: <strong id="metaLane1Faction">-</strong></span>
+            <span class="meta-tag">Beta线敌军: <strong id="metaLane2Faction">-</strong></span>
+            <span class="meta-tag">Gamma线敌军: <strong id="metaLane3Faction">-</strong></span>
+        </div>
+    </div>
+
+    <!-- 导航标签 -->
+    <div class="nav-tabs-custom">
+        <button class="nav-tab-btn active" data-tab="tab-calc">
+            <span>🎯</span> 目标规划与积分计算器
+        </button>
+        <button class="nav-tab-btn" data-tab="tab-heroes">
+            <span>👥</span> 出战英雄适格度矩阵
+        </button>
+        <button class="nav-tab-btn" data-tab="tab-battles">
+            <span>⚔️</span> 关卡敌军详细情报
+        </button>
+        <button class="nav-tab-btn" data-tab="tab-loot">
+            <span>📦</span> 宝箱与里程碑梯阶明细
+        </button>
+    </div>
+
+    <!-- TAB 1: 计算与目标规划 -->
+    <div id="tab-calc" class="tab-content-panel">
+        <div class="row">
+            <!-- 左侧：参数选择控制台 -->
+            <div class="col-lg-5 col-xl-4">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h5 class="panel-title"><span>🎛️</span> 方案参数配置</h5>
+                            <div class="panel-subtitle">点击参数实时逆推所需活动积分与战斗票预算</div>
+                        </div>
+                    </div>
+
+                    <!-- 维度1: 目标星级/碎片 -->
+                    <div class="control-section">
+                        <div class="section-label">
+                            <span>1. 目标解锁星级 / 碎片</span>
+                        </div>
+                        <div class="pill-group" id="starPills">
+                            <div class="pill-choice-btn active" data-shards="400" data-star="3星">⭐ 3星 (400)</div>
+                            <div class="pill-choice-btn" data-shards="520" data-star="4星">⭐⭐ 4星 (520)</div>
+                            <div class="pill-choice-btn" data-shards="700" data-star="5星">⭐⭐⭐ 5星 (700)</div>
+                            <div class="pill-choice-btn" data-shards="900" data-star="蓝星">🔷 蓝星 (900)</div>
+                            <div class="pill-choice-btn" data-shards="1150" data-star="神话1">🔴 神话1 (1150)</div>
+                            <div class="pill-choice-btn" data-shards="1300" data-star="神话2">🔴🔴 神话2 (1300)</div>
+                        </div>
+                    </div>
+
+                    <hr style="border-color: var(--border-card); margin: 18px 0;">
+
+                    <!-- 维度2: 达成轮次 -->
+                    <div class="control-section">
+                        <div class="section-label">
+                            <span>2. 计划第几次活动达成</span>
+                        </div>
+                        <div class="pill-group" id="runPills">
+                            <div class="pill-choice-btn active" data-times="1">
+                                <span>第 1 次活动 (单轮极速)</span>
+                            </div>
+                            <div class="pill-choice-btn" data-times="2">
+                                <span>第 2 次活动 (两轮推进)</span>
+                            </div>
+                            <div class="pill-choice-btn" data-times="3">
+                                <span>第 3 次活动 (三轮稳拿)</span>
+                            </div>
+                        </div>
+                        <div class="text-muted mt-2" style="font-size: 0.8rem;">
+                            💡 说明: LRE 共举办 3 次。每期关卡积分保留，任务与礼包每期均会重置刷新。
+                        </div>
+                    </div>
+
+                    <hr style="border-color: var(--border-card); margin: 18px 0;">
+
+                    <!-- 维度3: 购买计划 -->
+                    <div class="control-section">
+                        <div class="section-label">
+                            <span>3. 购买方案 (单期)</span>
+                        </div>
+                        <div class="plan-card-grid" id="planCards">
+                            <div class="plan-card active" data-plan="f2p">
+                                <div class="plan-card-header">
+                                    <span class="plan-name">纯白嫖 (无氪)</span>
+                                    <span class="plan-badge">F2P</span>
+                                </div>
+                                <div class="plan-desc">完成全部 10 个免费任务。单轮免费票 68 票。</div>
+                                <div class="plan-stats">
+                                    <span>固定代币: <strong>+250</strong></span>
+                                    <span>额外票数: <strong>+0 票</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="plan-card" data-plan="bs_pack">
+                                <div class="plan-card-header">
+                                    <span class="plan-name">钻石包 (黑石)</span>
+                                    <span class="plan-badge" style="color:#f59e0b; background:rgba(245,158,11,0.15);">BS</span>
+                                </div>
+                                <div class="plan-desc">免费任务 + 黑石购买商店代币包。单轮 68 票。</div>
+                                <div class="plan-stats">
+                                    <span>固定代币: <strong>+550</strong></span>
+                                    <span>额外票数: <strong>+0 票</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="plan-card" data-plan="pass">
+                                <div class="plan-card-header">
+                                    <span class="plan-name">传说通行证 (次数包)</span>
+                                    <span class="plan-badge" style="color:#a855f7; background:rgba(168,85,247,0.15);">PASS</span>
+                                </div>
+                                <div class="plan-desc">专属任务代币 + 里程碑+15代币/档，额外赠送 6 票。</div>
+                                <div class="plan-stats">
+                                    <span>固定代币: <strong>+800</strong></span>
+                                    <span>额外票数: <strong>+6 票</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="plan-card" data-plan="both">
+                                <div class="plan-card-header">
+                                    <span class="plan-name">通行证 + 钻石包</span>
+                                    <span class="plan-badge" style="color:#10b981; background:rgba(16,185,129,0.15);">ALL</span>
+                                </div>
+                                <div class="plan-desc">通行证 + 黑石代币双买，最高收益，额外赠送 6 票。</div>
+                                <div class="plan-stats">
+                                    <span>固定代币: <strong>+1115</strong></span>
+                                    <span>额外票数: <strong>+6 票</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 战斗票预算统计卡 -->
+                    <div class="token-summary-box mt-3">
+                        <div class="token-summary-title">
+                            <span>🎫 战斗票预算统计</span>
+                            <span class="badge" id="tokenSummaryBadge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">单轮 68 票</span>
+                        </div>
+                        <div class="token-stat-row">
+                            <span>单轮票数构成:</span>
+                            <strong id="tokenPerRunVal">68 票</strong>
+                        </div>
+                        <div class="text-muted" style="font-size:0.75rem; margin-bottom: 6px;" id="tokenFormulaText">
+                            初始6票 + 每日7票 + 刷新55票 = 68票
+                        </div>
+                        <div class="token-stat-row">
+                            <span>跨轮累计总票数:</span>
+                            <strong class="text-warning" id="tokenTotalVal" style="font-size: 1.02rem;">136 票 (2 轮)</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：实时测算仪表盘 & 对比矩阵 -->
+            <div class="col-lg-7 col-xl-8">
+                <!-- 实时大周期与自动生票雷达卡片 -->
+                <div class="live-tracker-card" id="liveLreRadarCard">
+                    <div class="tracker-header">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="pulse-dot pulse-dot-green" id="radarPulseDot"></span>
+                            <span class="tracker-status-tag" id="radarStatusTag">正在检测系统时间与大周期活动状态...</span>
+                            <span class="badge" id="radarCycleBadge" style="background: rgba(56, 189, 248, 0.25); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.5); font-size: 0.82rem;">-</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span style="font-size: 0.82rem; color: #f1f5f9; font-weight: 500;" id="radarClockText">🕒 -</span>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-info active" id="btnRadarModeSystem" style="font-size: 0.75rem;">⚡ 实时系统时间</button>
+                                <button type="button" class="btn btn-outline-secondary" id="btnRadarModeSim" style="font-size: 0.75rem;">🔧 模拟推演</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 动态状态区 (进行中 / 休赛期) -->
+                    <div id="radarActiveContent">
+                        <div class="tracker-kpi-grid">
+                            <div class="tracker-kpi-item" style="border-color: rgba(245, 158, 11, 0.5);">
+                                <div class="tracker-kpi-label">
+                                    <span>⚡ 剩余可自动生成票数</span>
+                                    <span class="badge" id="radarAutoTokensBadge" style="background: rgba(245,158,11,0.25); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4);">自然恢复 + 每日</span>
+                                </div>
+                                <div class="tracker-kpi-val" style="color: #fbbf24; text-shadow: 0 0 10px rgba(245,158,11,0.3);" id="radarAutoTokensVal">0 票</div>
+                                <div class="tracker-kpi-sub" id="radarAutoTokensSub">
+                                    自然恢复: <strong>0</strong> 票 | 每日额外: <strong>0</strong> 票
+                                </div>
+                            </div>
+
+                            <div class="tracker-kpi-item" style="border-color: rgba(56, 189, 248, 0.5);">
+                                <div class="tracker-kpi-label">
+                                    <span>⏳ 本期活动剩余时间</span>
+                                    <span style="font-size:0.8rem; color:#38bdf8; font-weight:700;" id="radarDayProgressText">Day - / 7</span>
+                                </div>
+                                <div class="tracker-kpi-val" style="color: #38bdf8; font-size: 1.6rem; text-shadow: 0 0 10px rgba(56,189,248,0.3);" id="radarCountdownVal">0天 00:00:00</div>
+                                <div class="tracker-kpi-sub" id="radarNextRegenSub">
+                                    下一张票生成倒计时: <strong style="color: #34d399;" id="radarNextRegenCountdown">00:00:00</strong>
+                                </div>
+                            </div>
+
+                            <div class="tracker-kpi-item" style="border-color: rgba(16, 185, 129, 0.5);">
+                                <div class="tracker-kpi-label">
+                                    <span>🎯 累计总可用战斗场次</span>
+                                    <span class="badge" id="radarPressureBadge" style="background: rgba(16,185,129,0.25); color: #34d399; border: 1px solid rgba(16,185,129,0.4);">正常</span>
+                                </div>
+                                <div class="tracker-kpi-val" style="color: #34d399; text-shadow: 0 0 10px rgba(16,185,129,0.3);" id="radarTotalUsableVal">0 场</div>
+                                <div class="tracker-kpi-sub" id="radarPointsNeededSub">
+                                    现有 <strong>0</strong> 票 + 自动生成 <strong>0</strong> 票
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 实战推演交互条 -->
+                        <div class="tracker-interactive-strip">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="tracker-label-text">当前手中现有票:</span>
+                                <input type="number" id="inputHeldTokens" class="tracker-input-small" value="6" min="0" max="12" title="当前体力槽存留战斗票">
+                                <span class="tracker-label-text">票</span>
+                            </div>
+
+                            <div class="form-check form-check-inline m-0">
+                                <input class="form-check-input" type="checkbox" id="checkTodayClaimed" style="cursor: pointer; width: 1.1em; height: 1.1em;">
+                                <label class="form-check-label tracker-label-text ms-1" for="checkTodayClaimed" style="cursor: pointer;">
+                                    今日额外1票已领
+                                </label>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="tracker-label-text">当前已获积分:</span>
+                                <input type="number" id="inputCurrentEarnedPoints" class="tracker-input-small" style="width: 90px;" value="0" min="0" step="100" placeholder="0">
+                                <span class="tracker-label-text">分</span>
+                            </div>
+
+                            <div class="ms-auto" id="radarTargetPaceText" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem;">
+                                <!-- 动态计算达标平均所需积分 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 休赛期提示容器 -->
+                    <div id="radarInactiveNotice" style="display: none; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 16px 20px;">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                            <div>
+                                <h6 style="color: #38bdf8; margin-bottom: 6px; font-weight: 800; font-size: 1.05rem;">⏳ 当前处于大周期休赛备战期</h6>
+                                <p class="mb-0" style="font-size: 0.9rem; color: #f1f5f9; line-height: 1.5;" id="radarInactiveText">
+                                    下一次传说之路活动开启时间计算中...
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-info btn-sm fw-bold px-3 py-2" id="btnSwitchToSimFast" style="color: #0f172a;">
+                                ⚡ 打开模拟推演查看生票规律
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 模拟推演滑块 (仅在模拟模式下显示) -->
+                    <div id="radarSimControls" class="sim-slider-wrapper" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span style="font-size: 0.82rem; color: #cbd5e1; font-weight: 600;">推演活动进行进度 (0 ~ 168 小时 / 7天):</span>
+                            <span style="font-weight: 800; color: #fbbf24; font-size: 0.85rem;" id="simSliderValText">第 2 天 (已过 36 小时 / 剩 132 小时)</span>
+                        </div>
+                        <input type="range" class="form-range" id="simTimeSlider" min="0" max="168" step="1" value="36">
+                        <div class="d-flex justify-content-between" style="font-size: 0.78rem; color: #cbd5e1; font-weight: 500;">
+                            <span>开局 (第1天 0h)</span>
+                            <span>前期 (第2天 36h)</span>
+                            <span>中期 (第4天 84h)</span>
+                            <span>后期 (第6天 132h)</span>
+                            <span>压线 (第7天 168h)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 指标网格 (4个指标卡) -->
+                <div class="result-kpi-grid">
+                    <div class="kpi-card kpi-card-highlight">
+                        <div class="kpi-label">
+                            <span>🎯 所需活动总积分</span>
+                            <span class="badge" id="kpiDifficultyBadge" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">计算中</span>
+                        </div>
+                        <div class="kpi-value gold" id="kpiRequiredPoints">0</div>
+                        <div class="kpi-sub" id="kpiPointsSub">里程碑档位: - / -</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>📦 目标宝箱序号</span>
+                            <span style="font-size: 0.78rem; color: #38bdf8;">目标: <span id="kpiStarName">3星</span> (<span id="kpiShardsVal">400</span> 碎片)</span>
+                        </div>
+                        <div class="kpi-value" id="kpiTargetChest">第 - 箱</div>
+                        <div class="kpi-sub">
+                            需代币: <strong id="kpiTotalCurrency">0</strong> (固定 <span id="kpiFixedCurrency">0</span> + 积分需补 <span id="kpiMilestoneCurrency">0</span>)
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>🎫 可用战斗总票数</span>
+                            <span class="badge" id="kpiTokenRunBadge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">- 轮</span>
+                        </div>
+                        <div class="kpi-value cyan" id="kpiTotalTokens">0 票</div>
+                        <div class="kpi-sub" id="kpiTokensSub">单轮 68 票 × 2 轮</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>⚡ 平均单票需拿积分</span>
+                            <span class="badge" id="kpiTokenEfficiencyBadge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">正常</span>
+                        </div>
+                        <div class="kpi-value" id="kpiPointsPerToken">0</div>
+                        <div class="kpi-sub" id="kpiPointsPerTokenSub">各线可用约 - 票</div>
+                    </div>
+                </div>
+
+                <!-- 路线关卡与攻略建议 -->
+                <div class="panel-card" style="margin-bottom: 24px;">
+                    <div class="panel-header" style="margin-bottom: 10px;">
+                        <h6 class="panel-title" style="font-size: 1rem;"><span>🗺️</span> 通关深度与战略建议</h6>
+                        <span class="text-muted" style="font-size: 0.82rem;">三条路线综合分配建议</span>
+                    </div>
+
+                    <div class="lane-advice-box">
+                        <div class="lane-advice-item">
+                            <div class="lane-dot lane-dot-alpha"></div>
+                            <div>
+                                <div style="font-size: 0.82rem; color: #94a3b8;">Alpha 建议积分 (分配票数)</div>
+                                <div style="font-weight: 700; font-size: 1.02rem; color: #f43f5e;" id="adviceLane1">约 0 分 (- 票)</div>
+                            </div>
+                        </div>
+
+                        <div class="lane-advice-item">
+                            <div class="lane-dot lane-dot-beta"></div>
+                            <div>
+                                <div style="font-size: 0.82rem; color: #94a3b8;">Beta 建议积分 (分配票数)</div>
+                                <div style="font-weight: 700; font-size: 1.02rem; color: #f59e0b;" id="adviceLane2">约 0 分 (- 票)</div>
+                            </div>
+                        </div>
+
+                        <div class="lane-advice-item">
+                            <div class="lane-dot lane-dot-gamma"></div>
+                            <div>
+                                <div style="font-size: 0.82rem; color: #94a3b8;">Gamma 建议积分 (分配票数)</div>
+                                <div style="font-weight: 700; font-size: 1.02rem; color: #10b981;" id="adviceLane3">约 0 分 (- 票)</div>
+                            </div>
+                        </div>
+
+                        <div class="lane-advice-item">
+                            <div>
+                                <div style="font-size: 0.82rem; color: #94a3b8;">推进深度与容错估计</div>
+                                <div style="font-weight: 700; font-size: 1.02rem; color: #38bdf8;" id="adviceBattleDepth">约第 - 关 (每关可战 - 次)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 进度条 -->
+                    <div class="progress-track-wrapper">
+                        <div class="progress-track-info">
+                            <span>0 分 (起始)</span>
+                            <span id="progressText">进度达成度 0%</span>
+                            <span id="maxProgressText">最大里程碑</span>
+                        </div>
+                        <div class="custom-progress-bar">
+                            <div class="custom-progress-fill" id="progressBarFill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 全景对比表 -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h5 class="panel-title"><span>📊</span> 各种组合全景对比矩阵</h5>
+                            <div class="panel-subtitle">点击表格行即可快速同步切换上方方案，金色高亮单元格为当前选中组合</div>
+                        </div>
+                    </div>
+
+                    <div class="matrix-table-responsive">
+                        <table class="table-matrix" id="comparisonMatrixTable">
+                            <thead>
+                                <tr>
+                                    <th>目标星级</th>
+                                    <th>碎片</th>
+                                    <th>达成轮次</th>
+                                    <th>可用战斗票</th>
+                                    <th>需开宝箱</th>
+                                    <th>需代币</th>
+                                    <th>纯白嫖 (F2P)</th>
+                                    <th>钻石包 (BS)</th>
+                                    <th>通行证 (Pass)</th>
+                                    <th>双买 (Pass+BS)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparisonMatrixBody">
+                                <!-- 动态注入 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 计算原理详解卡 -->
+                <div class="explainer-box">
+                    <h6>📖 传说活动机制与战斗票规则说明</h6>
+                    <p style="margin-bottom: 6px;">
+                        1. <strong>战斗票规则（Tokens）</strong>:
+                        单轮活动为期 7 天，初始进场赠送 <span class="formula-tag">6 票</span>，每天可看广告/获得 <span class="formula-tag">1 票</span>（7天共7票），每 3 小时自然恢复 1 票，7天共 168 小时，第 56 票由于截止压线不可用，实际刷新可用为 <span class="formula-tag">55 票</span>。因此<strong>一轮免费票总计 68 票</strong>（6 + 7 + 55）。购买通行证礼包者单轮<strong>额外再给 6 票</strong>（单轮共 74 票）。跨轮累计总票数 = 单轮票数 × 轮次。
+                    </p>
+                    <p style="margin-bottom: 6px;">
+                        2. <strong>代币消耗与固定代币</strong>: 开启 <span class="formula-tag">K</span> 个宝箱所需代币为 <span class="formula-tag">∑ cost_k</span>。每次活动完成免费任务提供 250 代币，黑石包提供 300 代币，通行证礼包提供 550 代币。<span class="formula-tag">第 N 次达成</span> 累计可得 <span class="formula-tag">N × 单期固定代币</span>。
+                    </p>
+                    <p style="margin-bottom: 0;">
+                        3. <strong>里程碑加成机制</strong>: 购买通行证不仅送固定代币，还为<strong>每个达成的积分里程碑额外增加 +15 代币</strong>！极大降低通关积分门槛。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: 出战英雄适格度矩阵 -->
+    <div id="tab-heroes" class="tab-content-panel" style="display: none;">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h5 class="panel-title"><span>👥</span> 出战英雄路线适格度分析矩阵</h5>
+                    <div class="panel-subtitle">支持官方定义顺序与适用度评分排序，一眼定位跨路线通关主力</div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <input type="text" id="heroSearchInput" class="filter-input" placeholder="🔍 搜索英雄名字/称号...">
+                    <select id="heroFactionFilter" class="filter-input">
+                        <option value="ALL">全部阵营</option>
+                        <option value="Imperial">帝国 (Imperial)</option>
+                        <option value="Chaos">混沌 (Chaos)</option>
+                        <option value="Xenos">异形 (Xenos)</option>
+                    </select>
+                    <select id="heroSortSelect" class="filter-input">
+                        <option value="default" selected>默认定义顺序 (官方顺序)</option>
+                        <option value="score_desc">适用度降序 (推荐)</option>
+                        <option value="name_asc">英雄名称升序</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto; max-height: 750px;" class="matrix-table-responsive">
+                <table class="hero-checker-table" id="heroCheckerTable">
+                    <thead id="heroCheckerHead">
+                        <!-- 动态表头 -->
+                    </thead>
+                    <tbody id="heroCheckerBody">
+                        <!-- 动态英雄列表 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: 关卡敌军详细情报 -->
+    <div id="tab-battles" class="tab-content-panel" style="display: none;">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h5 class="panel-title"><span>⚔️</span> 关卡敌军详细配置情报 (按波次呈现)</h5>
+                    <div class="panel-subtitle">逐波展示出场敌兵兵种、等级、血量、攻击力、护甲与总兵力明细</div>
+                </div>
+                <div class="pill-group" id="battleLaneTabs">
+                    <div class="pill-choice-btn active" data-lane="0">Alpha 路线敌军</div>
+                    <div class="pill-choice-btn" data-lane="1">Beta 路线敌军</div>
+                    <div class="pill-choice-btn" data-lane="2">Gamma 路线敌军</div>
+                </div>
+            </div>
+
+            <div id="battleLaneMetaNotice" class="alert alert-dark" style="background:#141e30; border:1px solid #334155; color:#cbd5e1; font-size:0.88rem;">
+                <!-- 路线禁用派系与目标提示 -->
+            </div>
+
+            <div class="battle-grid" id="battleCardsGrid">
+                <!-- 动态关卡卡片 (按波次展开) -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: 宝箱与里程碑梯阶明细 -->
+    <div id="tab-loot" class="tab-content-panel" style="display: none;">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="panel-card">
+                    <h5 class="panel-title mb-3"><span>🎁</span> 进度宝箱产出明细 (Shards & Cost)</h5>
+                    <div class="matrix-table-responsive" style="max-height: 600px;">
+                        <table class="table-matrix">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>宝箱名称</th>
+                                    <th>单箱碎片</th>
+                                    <th>累计碎片</th>
+                                    <th>单箱代币</th>
+                                    <th>累计代币</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chestDetailBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="panel-card">
+                    <h5 class="panel-title mb-3"><span>🏆</span> 积分里程碑阶梯表 (Progress Rewards)</h5>
+                    <div class="matrix-table-responsive" style="max-height: 600px;">
+                        <table class="table-matrix">
+                            <thead>
+                                <tr>
+                                    <th>档位</th>
+                                    <th>所需积分</th>
+                                    <th>奖励代币</th>
+                                    <th>常规累计代币</th>
+                                    <th>通行证累计代币 (+15/档)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="milestoneDetailBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 全局状态
+let g_gameConfig = null;
+let g_textDict = {};
+let g_legendEvents = [];
+let g_currentEvent = null;
+
+// 常用阵营、英雄与词条保底字典
+const FALLBACK_TRANSLATIONS = {
+    "astarLysander": "达纳斯·莱山德", "astarLysander_ShortName": "莱山德", "astarLysander_Title": "第一连连长",
+    "lostaBile": "法比乌斯·拜尔", "lostaBile_ShortName": "拜尔", "lostaBile_Title": "克隆之父",
+    "votanUthar": "命运的乌塔尔", "votanUthar_ShortName": "乌塔尔", "votanUthar_Title": "最高卡尔",
+    "tauFarsight": "远见指挥官", "tauFarsight_ShortName": "远见指挥官", "tauFarsight_Title": "英勇的叛徒",
+    "emperLucius": "卢修斯", "emperLucius_ShortName": "卢修斯", "emperLucius_Title": "色孽冠军勇士",
+    "custoTrajann": "图拉真·瓦洛里斯", "custoTrajann_ShortName": "图拉真", "custoTrajann_Title": "禁军元帅",
+    "bloodDante": "但丁", "bloodDante_ShortName": "但丁", "bloodDante_Title": "战团长",
+    "genesPatriarch": "族长", "genesPatriarch_ShortName": "族长", "genesPatriarch_Title": "基因窃取者教皇",
+    "bloodMephiston": "墨菲斯托", "bloodMephiston_ShortName": "墨菲斯托", "bloodMephiston_Title": "死亡之主",
+    "worldKharn": "卡恩", "worldKharn_ShortName": "卡恩", "worldKharn_Title": "背叛者",
+    "Piercing": "穿透", "Physical": "物理", "Energy": "能量", "Blast": "爆炸",
+    "Fire": "火焰", "Flame": "火焰", "Toxic": "毒素", "HeavyRound": "重弹", "Direct": "直接",
+    "Eviscerate": "剔骨", "Psychic": "灵能", "Pulse": "脉冲", "Power": "动力",
+    "Chain": "链锯", "Molecular": "分子", "Particle": "粒子", "Plasma": "等离子",
+    "Bolter": "爆矢",
+    "Imperial": "帝国", "Chaos": "混沌", "Xenos": "异形",
+    "Ultramarines": "极限战士", "BlackLegion": "黑色军团", "Necrons": "死灵",
+    "Orks": "欧克兽人", "AdeptusMechanicus": "机械修会", "DeathGuard": "死亡守卫",
+    "BlackTemplars": "黑色圣堂", "Aeldari": "灵族", "Tau": "钛族",
+    "DarkAngels": "暗黑天使", "SpaceWolves": "太空野狼", "ThousandSons": "千子",
+    "Tyranids": "泰伦虫族", "WorldEaters": "吞世者", "AdeptaSororitas": "战斗修女",
+    "Sisterhood": "战斗修女", "AstraMilitarum": "星界军", "Custodes": "禁军",
+    "AdeptusAstartes": "星际战士", "BloodAngels": "圣血天使",
+    "Genestealers": "基因窃取者教派", "AdeptusCustodes": "禁军",
+    "EmperorsChildren": "帝皇之子", "TheLostAndTheDamned": "失落与沦陷之众",
+    "LeaguesOfVotann": "沃坦联盟",
+    "Resilient": "坚韧", "Healer": "治疗者", "SuppressiveFire": "火力压制",
+    "Psyker": "灵能者", "Mechanical": "机械", "RapidAssault": "迅猛突击",
+    "FinalJustice": "临终正义", "Parry": "招架", "TeleportStrike": "传送打击",
+    "Infiltrate": "渗透", "BigTarget": "大型目标", "HeavyWeapon": "重武器",
+    "Flying": "飞行", "DeepStrike": "深层打击", "Overwatch": "警戒射击"
+};
+
+// 预设条件组合矩阵 (星级: 3星, 4星, 5星, 蓝星, 神话1, 神话2)
+const PRESET_CONDITIONS = [
+    { star: "3星", shards: 400, times: 1 },
+    { star: "3星", shards: 400, times: 2 },
+    { star: "3星", shards: 400, times: 3 },
+    { star: "4星", shards: 520, times: 1 },
+    { star: "4星", shards: 520, times: 2 },
+    { star: "4星", shards: 520, times: 3 },
+    { star: "5星", shards: 700, times: 1 },
+    { star: "5星", shards: 700, times: 2 },
+    { star: "5星", shards: 700, times: 3 },
+    { star: "蓝星", shards: 900, times: 1 },
+    { star: "蓝星", shards: 900, times: 2 },
+    { star: "蓝星", shards: 900, times: 3 },
+    { star: "神话1", shards: 1150, times: 1 },
+    { star: "神话1", shards: 1150, times: 2 },
+    { star: "神话1", shards: 1150, times: 3 },
+    { star: "神话2", shards: 1300, times: 1 },
+    { star: "神话2", shards: 1300, times: 2 },
+    { star: "神话2", shards: 1300, times: 3 }
+];
+
+// 星级字典映射
+const STAR_NAME_MAP = {
+    400: "3星",
+    520: "4星",
+    700: "5星",
+    900: "蓝星",
+    1150: "神话1",
+    1300: "神话2"
+};
+
+// 当前选择状态
+let g_state = {
+    targetShards: 400,
+    times: 1,
+    plan: "f2p",
+    activeBattleLane: 0,
+    heroFilterFaction: "ALL",
+    heroSearchQuery: "",
+    heroSortBy: "default"
+};
+
+// 页面加载入口
+$(document).ready(function () {
+    initTabs();
+    initControls();
+    loadData();
+    setInterval(updateLiveLreRadar, 1000);
+    updateLiveLreRadar();
+});
+
+// 标签切换
+function initTabs() {
+    $(".nav-tab-btn").on("click", function () {
+        $(".nav-tab-btn").removeClass("active");
+        $(this).addClass("active");
+        let tabId = $(this).data("tab");
+        $(".tab-content-panel").hide();
+        $("#" + tabId).fadeIn(150);
+    });
+}
+
+// 控件交互绑定
+function initControls() {
+    // 星级胶囊点击
+    $("#starPills").on("click", ".pill-choice-btn", function () {
+        $("#starPills .pill-choice-btn").removeClass("active");
+        $(this).addClass("active");
+        let shards = Number($(this).data("shards"));
+        g_state.targetShards = shards;
+        recalcAndRender();
+    });
+
+    // 达成轮次胶囊点击
+    $("#runPills").on("click", ".pill-choice-btn", function () {
+        $("#runPills .pill-choice-btn").removeClass("active");
+        $(this).addClass("active");
+        g_state.times = Number($(this).data("times"));
+        recalcAndRender();
+    });
+
+    // 购买计划卡片点击
+    $("#planCards").on("click", ".plan-card", function () {
+        $("#planCards .plan-card").removeClass("active");
+        $(this).addClass("active");
+        g_state.plan = $(this).data("plan");
+        recalcAndRender();
+    });
+
+    // 英雄切换下拉框
+    $("#eventSelect").on("change", function () {
+        let eventIdx = Number($(this).val());
+        if (!isNaN(eventIdx) && g_legendEvents[eventIdx]) {
+            setCurrentEvent(g_legendEvents[eventIdx]);
+        }
+    });
+
+    // 英雄适用度搜索与过滤
+    $("#heroSearchInput").on("input", function () {
+        g_state.heroSearchQuery = $(this).val().trim().toLowerCase();
+        renderHeroMatrix();
+    });
+
+    $("#heroFactionFilter").on("change", function () {
+        g_state.heroFilterFaction = $(this).val();
+        renderHeroMatrix();
+    });
+
+    $("#heroSortSelect").on("change", function () {
+        g_state.heroSortBy = $(this).val();
+        renderHeroMatrix();
+    });
+
+    // 实时雷达模式切换与输入交互
+    $("#btnRadarModeSystem").on("click", function () {
+        $("#btnRadarModeSystem").addClass("btn-outline-info active").removeClass("btn-outline-secondary");
+        $("#btnRadarModeSim").removeClass("btn-outline-info active").addClass("btn-outline-secondary");
+        g_radarState.mode = "system";
+        updateLiveLreRadar();
+    });
+
+    $("#btnRadarModeSim, #btnSwitchToSimFast").on("click", function () {
+        $("#btnRadarModeSim").addClass("btn-outline-info active").removeClass("btn-outline-secondary");
+        $("#btnRadarModeSystem").removeClass("btn-outline-info active").addClass("btn-outline-secondary");
+        g_radarState.mode = "simulate";
+        updateLiveLreRadar();
+    });
+
+    $("#inputHeldTokens").on("input change", function () {
+        let val = Number($(this).val());
+        g_radarState.heldTokens = Math.max(0, Math.min(12, isNaN(val) ? 6 : val));
+        updateLiveLreRadar();
+    });
+
+    $("#checkTodayClaimed").on("change", function () {
+        g_radarState.todayClaimed = $(this).is(":checked");
+        updateLiveLreRadar();
+    });
+
+    $("#inputCurrentEarnedPoints").on("input change", function () {
+        let val = Number($(this).val());
+        g_radarState.currentEarnedPoints = Math.max(0, isNaN(val) ? 0 : val);
+        updateLiveLreRadar();
+    });
+
+    $("#simTimeSlider").on("input change", function () {
+        let hrs = Number($(this).val());
+        g_radarState.simElapsedHours = hrs;
+        let day = Math.min(7, Math.floor(hrs / 24) + 1);
+        let remain = 168 - hrs;
+        $("#simSliderValText").text(`第 ${day} 天 (已过 ${hrs} 小时 / 剩 ${remain} 小时)`);
+        updateLiveLreRadar();
+    });
+
+    // 关卡情报路线切换
+    $("#battleLaneTabs").on("click", ".pill-choice-btn", function () {
+        $("#battleLaneTabs .pill-choice-btn").removeClass("active");
+        $(this).addClass("active");
+        g_state.activeBattleLane = Number($(this).data("lane"));
+        renderBattleCards();
+    });
+}
+
+// 加载数据 (优先本地脚本，后备 CDN)
+function loadData() {
+    if (typeof text !== "undefined" && text && text.mSource) {
+        g_textDict = normalizeText(text);
+        loadGameConfig();
+    } else {
+        $("#loadingStatus").text("正在加载游戏汉化词典...");
+        $.getJSON("https://tacticus.cdn.bcebos.com/json/I2Languages_zh-CN.json")
+            .done(function (textData) {
+                g_textDict = normalizeText(textData);
+                loadGameConfig();
+            })
+            .fail(function () {
+                console.warn("CDN 词典加载失败，尝试以空词典继续...");
+                loadGameConfig();
+            });
+    }
+}
+
+function loadGameConfig() {
+    if (typeof configs !== "undefined" && configs && configs.clientGameConfig) {
+        g_gameConfig = configs.clientGameConfig;
+        parseLegendaryEvents();
+        $("#loadingOverlay").fadeOut(300);
+    } else {
+        $("#loadingStatus").text("正在加载游戏配置与传说英雄档案...");
+        $.getJSON("https://tacticus.cdn.bcebos.com/json/GameConfig.json")
+            .done(function (data) {
+                g_gameConfig = data.clientGameConfig;
+                parseLegendaryEvents();
+                $("#loadingOverlay").fadeOut(300);
+            })
+            .fail(function (err) {
+                $("#loadingStatus").html("<span style='color:#ef4444;'>数据加载失败，请检查网络或刷新页面</span>");
+                console.error("GameConfig 加载失败", err);
+            });
+    }
+}
+
+// 解析所有传说英雄活动
+function parseLegendaryEvents() {
+    if (!g_gameConfig || !g_gameConfig.liveEvents || !g_gameConfig.liveEvents.idunLiveEventConfigs) {
+        return;
+    }
+
+    let allEvents = g_gameConfig.liveEvents.idunLiveEventConfigs;
+    g_legendEvents = [];
+
+    for (let e of allEvents) {
+        if (e.eventType === "legendaryHeroEvent") {
+            let heroId = (e.unlockableHero && e.unlockableHero.heroId) || e.trackingFeaturedHero;
+            let nameParts = e.eventName ? e.eventName.split("_") : [];
+            let eventNum = Number(nameParts[nameParts.length - 1]) || e.heroEventOrdinal || 0;
+
+            let heroName = trans(heroId + "_ShortName", g_textDict);
+            let heroTitle = trans(heroId + "_Title", g_textDict);
+            let fullName = (heroName && heroName !== heroId + "_ShortName") ? (heroName + " (" + heroTitle + ")") : heroId;
+
+            // 检查是否有对应的宝箱和里程碑
+            let progKey = e.rewardProgressId || ("leg_hero_event_" + (eventNum < 10 ? "0" + eventNum : eventNum));
+            let chestPrefix = "leg_event_" + eventNum + "_progress_chest_";
+
+            let hasProg = !!(g_gameConfig.loot && g_gameConfig.loot.tieredProgressRewards && g_gameConfig.loot.tieredProgressRewards[progKey]);
+            let hasChests = false;
+            if (g_gameConfig.loot && g_gameConfig.loot.chests) {
+                for (let k in g_gameConfig.loot.chests) {
+                    if (k.includes(chestPrefix)) {
+                        hasChests = true;
+                        break;
+                    }
+                }
+            }
+
+            g_legendEvents.push({
+                raw: e,
+                eventNum: eventNum,
+                heroId: heroId,
+                heroName: fullName,
+                heroShortName: heroName || heroId,
+                ordinal: e.heroEventOrdinal || 1,
+                maxRuns: e.heroEventMaxRuns || 3,
+                rewardProgressId: progKey,
+                chestPrefix: chestPrefix,
+                lanes: e.lanes || [],
+                hasValidData: hasProg && hasChests
+            });
+        }
+    }
+
+    // 按活动编号倒序排序 (最新期数排在最前)
+    g_legendEvents.sort((a, b) => b.eventNum - a.eventNum);
+
+    // 默认定位到第 16 期 (若无则选第一个有效项)
+    let defaultIdx = 0;
+    for (let i = 0; i < g_legendEvents.length; i++) {
+        if (g_legendEvents[i].eventNum === 16 && g_legendEvents[i].hasValidData) {
+            defaultIdx = i;
+            break;
+        }
+    }
+    if (defaultIdx === 0 && g_legendEvents[0].eventNum !== 16) {
+        for (let i = 0; i < g_legendEvents.length; i++) {
+            if (g_legendEvents[i].hasValidData) {
+                defaultIdx = i;
+                break;
+            }
+        }
+    }
+
+    // 填充下拉菜单
+    let selectHtml = "";
+    for (let i = 0; i < g_legendEvents.length; i++) {
+        let ev = g_legendEvents[i];
+        let statusBadge = ev.hasValidData ? "" : " [数据未开放]";
+        selectHtml += `<option value="${i}">第${ev.eventNum}期: ${ev.heroName} (第${ev.ordinal}次/共${ev.maxRuns}次)${statusBadge}</option>`;
+    }
+    $("#eventSelect").html(selectHtml);
+    $("#eventSelect").val(defaultIdx);
+
+    if (g_legendEvents.length > 0) {
+        setCurrentEvent(g_legendEvents[defaultIdx]);
+    }
+}
+
+// 切换当前传说活动
+function setCurrentEvent(ev) {
+    g_currentEvent = ev;
+    updateHeroMetaStrip();
+    recalcAndRender();
+    renderHeroMatrix();
+    renderBattleCards();
+    renderLootTables();
+}
+
+// 更新顶栏英雄信息条
+function updateHeroMetaStrip() {
+    if (!g_currentEvent) return;
+    let ev = g_currentEvent;
+    let raw = ev.raw;
+
+    let heroObj = (g_gameConfig.units && g_gameConfig.units.lineup) ? g_gameConfig.units.lineup[ev.heroId] : null;
+    let faction = heroObj ? trans("Faction_" + heroObj.FactionId, g_textDict) : "-";
+
+    $("#metaHeroTitle").text(ev.heroShortName);
+    $("#metaEventNum").text("第 " + ev.eventNum + " 期 (" + (raw.eventName || "") + ")");
+    $("#metaEventOrdinal").text("第 " + ev.ordinal + " 次举办 (最高 " + ev.maxRuns + " 次)");
+    $("#metaFaction").text(faction);
+
+    let lane1Fac = (ev.lanes && ev.lanes[0]) ? trans("Faction_" + ev.lanes[0].factionId, g_textDict) : "-";
+    let lane2Fac = (ev.lanes && ev.lanes[1]) ? trans("Faction_" + ev.lanes[1].factionId, g_textDict) : "-";
+    let lane3Fac = (ev.lanes && ev.lanes[2]) ? trans("Faction_" + ev.lanes[2].factionId, g_textDict) : "-";
+
+    $("#metaLane1Faction").text(lane1Fac);
+    $("#metaLane2Faction").text(lane2Fac);
+    $("#metaLane3Faction").text(lane3Fac);
+}
+
+// 传说之路大周期常量配置 (基准 Cycle 3: 2026-10-11 开始，每周期 35 天，Day 29~35 为 LRE 周)
+const LRE_CYCLE_CONFIG = {
+    baseCycle: 3,
+    baseCycleStartDate: "2026-10-11T00:00:00",
+    cycleDays: 35,
+    lreStartOffsetDays: 28, // Day 29 开始 (28天后的 00:00:00)
+    lreDurationDays: 7,     // 持续 7 天 (168 小时)
+    maxRegenTokens: 55,     // 7天共 55 票可用自然恢复 (第 56 票在 168 小时整压线不可用)
+    regenIntervalSeconds: 10800 // 3小时 = 10800 秒刷新 1 票
+};
+
+// 实时雷达与推演状态
+let g_radarState = {
+    mode: "system", // "system" 系统实时时间，"simulate" 模拟推演
+    simElapsedHours: 36, // 模拟模式下已过小时数
+    heldTokens: 6,       // 当前手中现有票数 (0~12)
+    todayClaimed: false, // 今日额外1票是否已领
+    currentEarnedPoints: 0 // 当前已获积分
+};
+
+// 大周期活动状态与自动生票计算核心函数
+function getLreActivityState(targetDate) {
+    let now = targetDate || new Date();
+    let baseTime = new Date(LRE_CYCLE_CONFIG.baseCycleStartDate).getTime();
+    let nowTime = now.getTime();
+    let diffMs = nowTime - baseTime;
+    let cycleDurationMs = LRE_CYCLE_CONFIG.cycleDays * 86400000;
+
+    let cycleOffset = Math.floor(diffMs / cycleDurationMs);
+    let currentCycle = LRE_CYCLE_CONFIG.baseCycle + cycleOffset;
+    let cycleStartMs = baseTime + cycleOffset * cycleDurationMs;
+    let lreStartMs = cycleStartMs + LRE_CYCLE_CONFIG.lreStartOffsetDays * 86400000;
+    let lreEndMs = lreStartMs + LRE_CYCLE_CONFIG.lreDurationDays * 86400000;
+
+    let isOngoing = (nowTime >= lreStartMs && nowTime < lreEndMs);
+    let nextLreStartMs = isOngoing ? lreStartMs : (nowTime < lreStartMs ? lreStartMs : (lreStartMs + cycleDurationMs));
+
+    let elapsedMs = Math.max(0, nowTime - lreStartMs);
+    let remainingMs = Math.max(0, lreEndMs - nowTime);
+
+    return {
+        now,
+        currentCycle,
+        isOngoing,
+        lreStartMs,
+        lreEndMs,
+        nextLreStartMs,
+        elapsedMs,
+        remainingMs
+    };
+}
+
+// 计算剩余能够自动生成的票数与实战数据
+function calculateRemainingTokens(elapsedSeconds, heldTokens, todayClaimed) {
+    let totalSeconds = LRE_CYCLE_CONFIG.lreDurationDays * 86400; // 168 小时
+    elapsedSeconds = Math.max(0, Math.min(totalSeconds, elapsedSeconds));
+    let remainingSeconds = Math.max(0, totalSeconds - elapsedSeconds);
+    let elapsedHours = elapsedSeconds / 3600;
+
+    // 1. 自然恢复票 (共 55 票可用，每 3 小时 1 票)
+    let generatedRegen = Math.floor(elapsedSeconds / LRE_CYCLE_CONFIG.regenIntervalSeconds);
+    let remainingRegen = Math.max(0, LRE_CYCLE_CONFIG.maxRegenTokens - generatedRegen);
+
+    // 下一张票生成倒计时
+    let secondsToNextRegen = 0;
+    if (remainingRegen > 0) {
+        secondsToNextRegen = LRE_CYCLE_CONFIG.regenIntervalSeconds - (elapsedSeconds % LRE_CYCLE_CONFIG.regenIntervalSeconds);
+    }
+
+    // 2. 每日额外刷新票 (每天 1 票，共 7 票)
+    let currentDay = Math.min(7, Math.floor(elapsedHours / 24) + 1);
+    let daysLeftIncludingToday = Math.max(0, 7 - Math.floor(elapsedHours / 24));
+    let remainingDaily = todayClaimed ? Math.max(0, daysLeftIncludingToday - 1) : daysLeftIncludingToday;
+
+    // 3. 能够自动生成的总票数
+    let autoTokens = remainingRegen + remainingDaily;
+
+    // 4. 到活动结束总共可用战斗场次
+    let totalUsableBattles = heldTokens + autoTokens;
+
+    return {
+        elapsedSeconds,
+        remainingSeconds,
+        elapsedHours,
+        currentDay,
+        remainingRegen,
+        secondsToNextRegen,
+        remainingDaily,
+        autoTokens,
+        totalUsableBattles
+    };
+}
+
+// 格式化时间辅助函数 (DD天 HH:MM:SS)
+function formatDuration(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    let d = Math.floor(sec / 86400);
+    let h = Math.floor((sec % 86400) / 3600);
+    let m = Math.floor((sec % 3600) / 60);
+    let s = sec % 60;
+    let pad = (n) => String(n).padStart(2, '0');
+    if (d > 0) {
+        return `${d}天 ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+// 格式化倒计时 (HH:MM:SS)
+function formatHMS(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    let h = Math.floor(sec / 3600);
+    let m = Math.floor((sec % 3600) / 60);
+    let s = sec % 60;
+    let pad = (n) => String(n).padStart(2, '0');
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+// 实时雷达定时更新主入口
+function updateLiveLreRadar() {
+    let now = new Date();
+    $("#radarClockText").text(`🕒 系统时间: ${now.toLocaleDateString("zh-CN")} ${now.toLocaleTimeString("zh-CN")}`);
+
+    let cycleInfo = getLreActivityState(now);
+    let isSim = (g_radarState.mode === "simulate");
+    let isOngoing = isSim ? true : cycleInfo.isOngoing;
+
+    $("#radarCycleBadge").text(`第 ${cycleInfo.currentCycle} 周期 (Cycle ${cycleInfo.currentCycle})`);
+
+    let elapsedSec = 0;
+    let remainingSec = 0;
+
+    if (isSim) {
+        elapsedSec = g_radarState.simElapsedHours * 3600;
+        remainingSec = (168 - g_radarState.simElapsedHours) * 3600;
+        let simDay = Math.min(7, Math.floor(g_radarState.simElapsedHours / 24) + 1);
+        $("#radarPulseDot").attr("class", "pulse-dot pulse-dot-blue");
+        $("#radarStatusTag").html(`<span style="color:#38bdf8; font-weight:700;">🔧 模拟推演模式</span> <span style="color:#f8fafc; font-weight:600;">· 假设处于活动第 <strong style="color:#fbbf24;">${simDay}</strong> 天</span>`);
+        $("#radarActiveContent").show();
+        $("#radarInactiveNotice").hide();
+        $("#radarSimControls").show();
+    } else if (isOngoing) {
+        elapsedSec = Math.floor(cycleInfo.elapsedMs / 1000);
+        remainingSec = Math.floor(cycleInfo.remainingMs / 1000);
+        let curDay = Math.min(7, Math.floor(elapsedSec / 86400) + 1);
+        $("#radarPulseDot").attr("class", "pulse-dot pulse-dot-green");
+        $("#radarStatusTag").html(`<span style="color:#34d399; font-weight:700;">🟢 传说之路正在进行中！</span> <span style="color:#f8fafc; font-weight:600;">· 进度第 <strong style="color:#fbbf24;">${curDay}</strong> 天 (共7天)</span>`);
+        $("#radarActiveContent").show();
+        $("#radarInactiveNotice").hide();
+        $("#radarSimControls").hide();
+    } else {
+        $("#radarPulseDot").attr("class", "pulse-dot pulse-dot-blue");
+        let daysToNext = (cycleInfo.nextLreStartMs - now.getTime()) / 86400000;
+        let nextDateStr = new Date(cycleInfo.nextLreStartMs).toLocaleDateString("zh-CN");
+        $("#radarStatusTag").html(`<span style="color:#60a5fa; font-weight:700;">⏳ 传说之路备战休赛期</span> <span style="color:#f8fafc; font-weight:600;">(距下期开启还有 <strong style="color:#fbbf24;">${daysToNext.toFixed(1)}</strong> 天)</span>`);
+        $("#radarActiveContent").hide();
+        $("#radarInactiveNotice").show();
+        $("#radarSimControls").hide();
+        $("#radarInactiveText").html(`下一次传说之路 (<strong style="color:#38bdf8;">第 ${cycleInfo.currentCycle} 周期</strong>) 将于 <strong style="color:#fbbf24;">${nextDateStr}</strong> 开启，距活动开战还有约 <strong style="color:#34d399;">${Math.floor(daysToNext)}</strong> 天 <strong style="color:#34d399;">${Math.floor((daysToNext % 1) * 24)}</strong> 小时。`);
+        return;
+    }
+
+    // 核心自动生票计算
+    let tokenCalc = calculateRemainingTokens(elapsedSec, g_radarState.heldTokens, g_radarState.todayClaimed);
+
+    // 渲染卡片数字
+    $("#radarAutoTokensVal").text(`${tokenCalc.autoTokens} 票`);
+    $("#radarAutoTokensSub").html(`🌀 自然恢复: <strong>${tokenCalc.remainingRegen}</strong> 票 | 🎁 每日额外: <strong>${tokenCalc.remainingDaily}</strong> 票`);
+
+    $("#radarDayProgressText").text(`第 ${tokenCalc.currentDay} 天 / 共 7 天`);
+    $("#radarCountdownVal").text(formatDuration(tokenCalc.remainingSeconds));
+    $("#radarNextRegenCountdown").text(tokenCalc.remainingRegen > 0 ? formatHMS(tokenCalc.secondsToNextRegen) : "已达活动末尾");
+
+    $("#radarTotalUsableVal").text(`${tokenCalc.totalUsableBattles} 场`);
+    $("#radarPointsNeededSub").html(`现有 <strong>${g_radarState.heldTokens}</strong> 票 + 剩余生成 <strong>${tokenCalc.autoTokens}</strong> 票`);
+
+    // 结合目标积分逆推剩余单票积分要求
+    let series = getEventDataSeries();
+    let res = calcSinglePlan(g_state.targetShards, g_state.times, g_state.plan, series);
+    let ptsTarget = res.reqPoints || 0;
+    let ptsRemaining = Math.max(0, ptsTarget - g_radarState.currentEarnedPoints);
+
+    let ptsPerRemaining = (tokenCalc.totalUsableBattles > 0) ? (ptsRemaining / tokenCalc.totalUsableBattles).toFixed(1) : 0;
+
+    let paceHtml = "";
+    if (ptsRemaining <= 0) {
+        paceHtml = `🎉 <strong style="color:#10b981;">已达成目标总积分！</strong> (目标: ${ptsTarget.toLocaleString()} 分)`;
+        $("#radarPressureBadge").text("已达成").css({ "background": "rgba(16,185,129,0.2)", "color": "#34d399" });
+    } else {
+        let badgeColor = "#34d399";
+        let badgeText = "极度充裕";
+        if (ptsPerRemaining > 170) {
+            badgeColor = "#f87171";
+            badgeText = "压力极大";
+        } else if (ptsPerRemaining > 120) {
+            badgeColor = "#fbbf24";
+            badgeText = "略有压力";
+        } else if (ptsPerRemaining > 70) {
+            badgeColor = "#38bdf8";
+            badgeText = "稳步推进";
+        }
+        $("#radarPressureBadge").text(badgeText).css({ "background": "rgba(56,189,248,0.2)", "color": badgeColor });
+        paceHtml = `还需补足 <strong style="color:#f59e0b;">${ptsRemaining.toLocaleString()}</strong> 分 · 剩余票平均需拿 <strong style="color:${badgeColor};">${ptsPerRemaining}</strong> 分/票`;
+    }
+    $("#radarTargetPaceText").html(paceHtml);
+}
+
+// 战斗票数计算逻辑
+function calcBattleTokens(times, planKey) {
+    let initialTokens = 6;      // 初始6票
+    let dailyTokens = 7;        // 每天1票，7天共7票
+    let regenTokens = 55;       // 每3小时刷新1票，7天共55票 (第56票不可用)
+    let freePerRun = initialTokens + dailyTokens + regenTokens; // 68票
+    let isPassPlan = (planKey === "pass" || planKey === "both");
+    let passBonus = isPassPlan ? 6 : 0; // 通行证礼包额外给6票
+    let tokensPerRun = freePerRun + passBonus; // 68 或 74 票
+    let totalTokens = tokensPerRun * times;
+
+    return {
+        initialTokens,
+        dailyTokens,
+        regenTokens,
+        freePerRun,
+        passBonus,
+        tokensPerRun,
+        totalTokens,
+        times,
+        isPassPlan
+    };
+}
+
+// 提取当前活动的数据序列 (shards, currencies, points, pointsToCurrency)
+function getEventDataSeries() {
+    let emptyResult = { shards: [], currencies: [], points: [], pointsToCurrency: [] };
+    if (!g_currentEvent || !g_gameConfig) return emptyResult;
+
+    let ev = g_currentEvent;
+    let chestPrefix = ev.chestPrefix;
+
+    // 1. 宝箱碎片
+    let chestsDict = g_gameConfig.loot.chests || {};
+    let chestKeys = Object.keys(chestsDict).filter(k => k.includes(chestPrefix));
+    chestKeys.sort((a, b) => {
+        let na = Number(a.split("_").pop()) || 0;
+        let nb = Number(b.split("_").pop()) || 0;
+        return na - nb;
+    });
+
+    let shards = [];
+    let accShards = 0;
+    for (let k of chestKeys) {
+        let c = chestsDict[k];
+        if (c && c[0] && c[0].rewards) {
+            accShards += getRewardAmount(c[0].rewards, "legendaryEventShards");
+            shards.push(accShards);
+        }
+    }
+
+    // 2. 宝箱代币消耗
+    let products = g_gameConfig.shop ? g_gameConfig.shop.products : {};
+    let prodKeys = Object.keys(products).filter(k => k.includes(chestPrefix));
+    prodKeys.sort((a, b) => {
+        let na = Number(a.split("_").pop()) || 0;
+        let nb = Number(b.split("_").pop()) || 0;
+        return na - nb;
+    });
+
+    let currencies = [];
+    let accCost = 0;
+    for (let k of prodKeys) {
+        let p = products[k];
+        if (p && p.cost) {
+            accCost += p.cost.amount || 0;
+            currencies.push(accCost);
+        }
+    }
+
+    // 3. 里程碑积分与代币产出
+    let progKey = ev.rewardProgressId;
+    let progList = (g_gameConfig.loot.tieredProgressRewards && g_gameConfig.loot.tieredProgressRewards[progKey]) || [];
+    if (progList.length === 0) {
+        let altKey = "leg_hero_event_" + ev.eventNum;
+        progList = (g_gameConfig.loot.tieredProgressRewards && g_gameConfig.loot.tieredProgressRewards[altKey]) || [];
+    }
+
+    let points = [];
+    let pointsToCurrency = [];
+    for (let item of progList) {
+        points.push(item.requiredProgress);
+        let rewardAmt = 0;
+        if (item.chestRewardId && item.chestRewardId.includes(":")) {
+            rewardAmt = Number(item.chestRewardId.split(":")[1]) || 0;
+        }
+        pointsToCurrency.push(rewardAmt);
+    }
+
+    return { shards, currencies, points, pointsToCurrency };
+}
+
+// 核心计算函数
+function calcSinglePlan(targetShards, times, planKey, series) {
+    let { shards, currencies, points, pointsToCurrency } = series;
+    if (shards.length === 0 || currencies.length === 0) {
+        return {
+            targetShards, times, planKey,
+            neededChest: 0, totalShards: 0,
+            neededCurrency: 0, totalFixed: 0,
+            neededFromMilestone: 0, reqPoints: 0,
+            milestoneIdx: 0, totalMilestones: 0,
+            maxPoints: 0, isAchievable: false
+        };
+    }
+
+    // 1. 查找满足目标碎片的最小宝箱数
+    let neededChest = 0;
+    for (let j = 0; j < shards.length; j++) {
+        if (shards[j] >= targetShards) {
+            neededChest = j + 1;
+            break;
+        }
+    }
+    if (neededChest === 0) {
+        neededChest = shards.length;
+    }
+
+    let totalShards = shards[neededChest - 1] || 0;
+    let neededCurrency = currencies[neededChest - 1] || 0;
+
+    // 2. 固定代币与里程碑额外加成
+    let fixedPerRun = 250;
+    let bonusPerMilestone = 0;
+    if (planKey === "f2p") {
+        fixedPerRun = 250;
+        bonusPerMilestone = 0;
+    } else if (planKey === "bs_pack") {
+        fixedPerRun = 550;
+        bonusPerMilestone = 0;
+    } else if (planKey === "pass") {
+        fixedPerRun = 800;
+        bonusPerMilestone = 15;
+    } else if (planKey === "both") {
+        fixedPerRun = 1115;
+        bonusPerMilestone = 15;
+    }
+
+    let totalFixed = fixedPerRun * times;
+    let neededFromMilestone = Math.max(0, neededCurrency - totalFixed);
+
+    // 3. 在里程碑中查找所需积分
+    let reqPoints = null;
+    let milestoneIdx = -1;
+    let accPtc = 0;
+
+    for (let k = 0; k < pointsToCurrency.length; k++) {
+        let p = pointsToCurrency[k];
+        accPtc += (p + bonusPerMilestone);
+        if (accPtc >= neededFromMilestone) {
+            reqPoints = points[k];
+            milestoneIdx = k + 1;
+            break;
+        }
+    }
+
+    let maxPoints = points.length > 0 ? points[points.length - 1] : 0;
+    let isAchievable = (reqPoints !== null);
+    if (!isAchievable) {
+        reqPoints = maxPoints;
+    }
+
+    return {
+        targetShards,
+        times,
+        planKey,
+        neededChest,
+        totalShards,
+        neededCurrency,
+        totalFixed,
+        neededFromMilestone,
+        reqPoints: reqPoints !== null ? reqPoints : 0,
+        milestoneIdx: milestoneIdx !== -1 ? milestoneIdx : points.length,
+        totalMilestones: points.length,
+        maxPoints,
+        isAchievable,
+        bonusPerMilestone
+    };
+}
+
+// 重新计算与渲染主面板
+function recalcAndRender() {
+    let series = getEventDataSeries();
+    let res = calcSinglePlan(g_state.targetShards, g_state.times, g_state.plan, series);
+    let tokenInfo = calcBattleTokens(g_state.times, g_state.plan);
+
+    // 1. 左侧战斗票统计卡更新
+    $("#tokenSummaryBadge").text(`单轮 ${tokenInfo.tokensPerRun} 票`);
+    $("#tokenPerRunVal").text(`${tokenInfo.tokensPerRun} 票`);
+    let passNote = tokenInfo.isPassPlan ? " + 通行证6票" : "";
+    $("#tokenFormulaText").text(`初始6票 + 每日7票 + 刷新55票${passNote} = ${tokenInfo.tokensPerRun} 票`);
+    $("#tokenTotalVal").text(`${tokenInfo.totalTokens} 票 (${tokenInfo.times} 轮)`);
+
+    // 2. 右侧 4 个 KPI 卡片更新
+    $("#kpiRequiredPoints").text(res.reqPoints.toLocaleString());
+    $("#kpiStarName").text(STAR_NAME_MAP[g_state.targetShards] || "3星");
+    $("#kpiShardsVal").text(g_state.targetShards);
+    $("#kpiTargetChest").text("第 " + res.neededChest + " 箱");
+    $("#kpiTotalCurrency").text(res.neededCurrency.toLocaleString());
+    $("#kpiFixedCurrency").text(res.totalFixed.toLocaleString());
+    $("#kpiMilestoneCurrency").text(res.neededFromMilestone.toLocaleString());
+    $("#kpiPointsSub").text(`第 ${res.milestoneIdx} / ${res.totalMilestones} 档 (满分 ${res.maxPoints.toLocaleString()})`);
+
+    // 战斗票与效率 KPI
+    $("#kpiTokenRunBadge").text(`${tokenInfo.times} 轮总计`);
+    $("#kpiTotalTokens").text(`${tokenInfo.totalTokens} 票`);
+    $("#kpiTokensSub").text(`单轮 ${tokenInfo.tokensPerRun} 票 × ${tokenInfo.times} 轮 | 初始6+每日7+刷新55${passNote}`);
+
+    let ptsPerToken = tokenInfo.totalTokens > 0 ? (res.reqPoints / tokenInfo.totalTokens).toFixed(1) : 0;
+    $("#kpiPointsPerToken").text(ptsPerToken);
+    let perLaneTokens = Math.floor(tokenInfo.totalTokens / 3);
+    $("#kpiPointsPerTokenSub").text(`各线可用约 ${perLaneTokens} 票 · 每关可战 ${(tokenInfo.totalTokens / 54).toFixed(1)} 次`);
+
+    // 难度评级
+    let diffBadge = $("#kpiDifficultyBadge");
+    if (!res.isAchievable) {
+        diffBadge.text("超出积分上限 (需补买礼包)").css({ "background": "rgba(239,68,68,0.2)", "color": "#f87171" });
+    } else if (res.reqPoints <= 6000) {
+        diffBadge.text("极易 · 轻松达成").css({ "background": "rgba(16,185,129,0.2)", "color": "#34d399" });
+    } else if (res.reqPoints <= 11000) {
+        diffBadge.text("中等 · 标准练度").css({ "background": "rgba(56,189,248,0.2)", "color": "#38bdf8" });
+    } else if (res.reqPoints <= 13500) {
+        diffBadge.text("困难 · 卡池深度要求高").css({ "background": "rgba(245,158,11,0.2)", "color": "#fbbf24" });
+    } else {
+        diffBadge.text("极难 · 接近全通要求").css({ "background": "rgba(239,68,68,0.2)", "color": "#f87171" });
+    }
+
+    // 效率评级
+    let effBadge = $("#kpiTokenEfficiencyBadge");
+    if (ptsPerToken <= 70) {
+        effBadge.text("容错极大").css({ "background": "rgba(16,185,129,0.2)", "color": "#34d399" });
+    } else if (ptsPerToken <= 120) {
+        effBadge.text("容错充足").css({ "background": "rgba(56,189,248,0.2)", "color": "#38bdf8" });
+    } else if (ptsPerToken <= 170) {
+        effBadge.text("容错适中").css({ "background": "rgba(245,158,11,0.2)", "color": "#fbbf24" });
+    } else {
+        effBadge.text("容错极低").css({ "background": "rgba(239,68,68,0.2)", "color": "#f87171" });
+    }
+
+    // 3. 路线建议与通关关卡估算
+    let perLanePoints = Math.round(res.reqPoints / 3);
+    $("#adviceLane1").text(`约 ${perLanePoints.toLocaleString()} 分 (${perLaneTokens} 票)`);
+    $("#adviceLane2").text(`约 ${perLanePoints.toLocaleString()} 分 (${perLaneTokens} 票)`);
+    $("#adviceLane3").text(`约 ${perLanePoints.toLocaleString()} 分 (${perLaneTokens} 票)`);
+
+    let approxLevel = 0;
+    if (perLanePoints <= 500) approxLevel = 2;
+    else if (perLanePoints <= 1200) approxLevel = 4;
+    else if (perLanePoints <= 2000) approxLevel = 6;
+    else if (perLanePoints <= 2800) approxLevel = 7;
+    else if (perLanePoints <= 3500) approxLevel = 8;
+    else if (perLanePoints <= 4200) approxLevel = 9;
+    else if (perLanePoints <= 5000) approxLevel = 10;
+    else if (perLanePoints <= 6000) approxLevel = 11;
+    else approxLevel = 12;
+
+    let avgTries = (perLaneTokens / Math.max(1, approxLevel)).toFixed(1);
+    $("#adviceBattleDepth").text(`通关至第 ${approxLevel} 关左右 (平均每关可用 ${avgTries} 次)`);
+
+    // 4. 进度条更新
+    let pct = res.maxPoints > 0 ? Math.min(100, Math.round((res.reqPoints / res.maxPoints) * 100)) : 0;
+    $("#progressBarFill").css("width", pct + "%");
+    $("#progressText").text(`积分达成度 ${pct}% (${res.reqPoints.toLocaleString()} / ${res.maxPoints.toLocaleString()})`);
+    $("#maxProgressText").text(`满分 ${res.maxPoints.toLocaleString()} 分`);
+
+    // 5. 渲染全景对比矩阵表
+    renderComparisonMatrix(series);
+}
+
+// 渲染全景对比矩阵表
+function renderComparisonMatrix(series) {
+    let tbody = $("#comparisonMatrixBody");
+    tbody.empty();
+
+    for (let item of PRESET_CONDITIONS) {
+        let isCurrentRow = (item.shards === g_state.targetShards && item.times === g_state.times);
+        let rowClass = isCurrentRow ? "active-row" : "";
+        let resF2p = calcSinglePlan(item.shards, item.times, "f2p", series);
+        let resBs = calcSinglePlan(item.shards, item.times, "bs_pack", series);
+        let resPass = calcSinglePlan(item.shards, item.times, "pass", series);
+        let resBoth = calcSinglePlan(item.shards, item.times, "both", series);
+
+        let cellF2pClass = (isCurrentRow && g_state.plan === "f2p") ? "active-cell" : "";
+        let cellBsClass = (isCurrentRow && g_state.plan === "bs_pack") ? "active-cell" : "";
+        let cellPassClass = (isCurrentRow && g_state.plan === "pass") ? "active-cell" : "";
+        let cellBothClass = (isCurrentRow && g_state.plan === "both") ? "active-cell" : "";
+
+        let freeTokens = 68 * item.times;
+        let passTokens = 74 * item.times;
+
+        let tr = $(`
+            <tr class="${rowClass}" data-shards="${item.shards}" data-times="${item.times}" style="cursor: pointer;">
+                <td><strong>${item.star}</strong></td>
+                <td>${item.shards}</td>
+                <td>第 ${item.times} 次</td>
+                <td><span style="color:#38bdf8;">${freeTokens}</span> / <span style="color:#a855f7;">${passTokens} 票</span></td>
+                <td>第 ${resF2p.neededChest} 箱</td>
+                <td>${resF2p.neededCurrency.toLocaleString()}</td>
+                <td class="${cellF2pClass}" data-plan="f2p">${resF2p.reqPoints.toLocaleString()}</td>
+                <td class="${cellBsClass}" data-plan="bs_pack">${resBs.reqPoints.toLocaleString()}</td>
+                <td class="${cellPassClass}" data-plan="pass">${resPass.reqPoints.toLocaleString()}</td>
+                <td class="${cellBothClass}" data-plan="both">${resBoth.reqPoints.toLocaleString()}</td>
+            </tr>
+        `);
+
+        // 行点击事件快速同步
+        tr.on("click", function (e) {
+            let targetPlan = $(e.target).data("plan") || g_state.plan;
+            g_state.targetShards = item.shards;
+            g_state.times = item.times;
+            g_state.plan = targetPlan;
+
+            // 同步UI控件
+            $("#starPills .pill-choice-btn").removeClass("active");
+            $(`#starPills .pill-choice-btn[data-shards="${item.shards}"]`).addClass("active");
+
+            $("#runPills .pill-choice-btn").removeClass("active");
+            $(`#runPills .pill-choice-btn[data-times="${item.times}"]`).addClass("active");
+
+            $("#planCards .plan-card").removeClass("active");
+            $(`#planCards .plan-card[data-plan="${targetPlan}"]`).addClass("active");
+
+            recalcAndRender();
+        });
+
+        tbody.append(tr);
+    }
+}
+
+// 渲染英雄适格度矩阵
+function renderHeroMatrix() {
+    if (!g_gameConfig || !g_currentEvent || !g_gameConfig.battles) return;
+
+    let battles = g_gameConfig.battles.battleSets || {};
+    let lanes = g_currentEvent.lanes || [];
+    if (lanes.length < 3) return;
+
+    let lane1Battle = battles[lanes[0].battleSetId];
+    let lane2Battle = battles[lanes[1].battleSetId];
+    let lane3Battle = battles[lanes[2].battleSetId];
+
+    if (!lane1Battle || !lane2Battle || !lane3Battle) return;
+
+    // 1. 构建动态表头
+    let thead = $("#heroCheckerHead");
+    thead.empty();
+
+    let trTop = "<tr><th rowspan='2' style='min-width:140px;'>英雄名称</th><th rowspan='2'>阵营</th><th rowspan='2'>适用度评分</th>";
+    trTop += `<th colspan='5' class='th-lane1'>Alpha 路线 (${trans("Faction_" + lanes[0].factionId, g_textDict)})</th>`;
+    trTop += `<th colspan='5' class='th-lane2'>Beta 路线 (${trans("Faction_" + lanes[1].factionId, g_textDict)})</th>`;
+    trTop += `<th colspan='5' class='th-lane3'>Gamma 路线 (${trans("Faction_" + lanes[2].factionId, g_textDict)})</th>`;
+    trTop += "</tr>";
+
+    let trSub = "<tr>";
+    trSub += getLaneObjHeaderHtml(lane1Battle, "th-lane1");
+    trSub += getLaneObjHeaderHtml(lane2Battle, "th-lane2");
+    trSub += getLaneObjHeaderHtml(lane3Battle, "th-lane3");
+    trSub += "</tr>";
+
+    thead.append(trTop).append(trSub);
+
+    // 2. 遍历并检测英雄 (按默认定义顺序保留 defOrder)
+    let heroes = g_gameConfig.units.lineup || {};
+    let abilities = g_gameConfig.units.abilities || {};
+    let heroRows = [];
+    let defOrder = 0;
+
+    for (let id in heroes) {
+        let hero = heroes[id];
+        if (!hero || hero.activeAbilities[0] === "ComingSoonActive" || !hero.weapons || hero.weapons.length === 0) {
+            continue;
+        }
+
+        let heroName = trans(id + "_ShortName", g_textDict);
+        let heroTitle = trans(id + "_Title", g_textDict);
+        let displayName = (heroName && heroName !== id + "_ShortName") ? (heroName + " (" + heroTitle + ")") : id;
+        let grandAlliance = hero.GrandAllianceId || "Other";
+
+        // 阵营筛选
+        if (g_state.heroFilterFaction !== "ALL" && grandAlliance !== g_state.heroFilterFaction) {
+            continue;
+        }
+
+        // 搜索过滤
+        if (g_state.heroSearchQuery) {
+            let q = g_state.heroSearchQuery;
+            let match = displayName.toLowerCase().includes(q) || id.toLowerCase().includes(q);
+            if (!match) continue;
+        }
+
+        // 检测三条线
+        let resL1 = checkHeroInLane(hero, abilities, lane1Battle, "cell-check-alpha");
+        let resL2 = checkHeroInLane(hero, abilities, lane2Battle, "cell-check-beta");
+        let resL3 = checkHeroInLane(hero, abilities, lane3Battle, "cell-check-gamma");
+
+        let totalScore = resL1.matchCount + resL2.matchCount + resL3.matchCount;
+
+        heroRows.push({
+            id,
+            defOrder: defOrder++,
+            displayName,
+            grandAlliance,
+            faction: trans("Faction_" + hero.FactionId, g_textDict),
+            totalScore,
+            resL1,
+            resL2,
+            resL3
+        });
+    }
+
+    // 排序 (默认按定义顺序)
+    if (g_state.heroSortBy === "default") {
+        heroRows.sort((a, b) => a.defOrder - b.defOrder);
+    } else if (g_state.heroSortBy === "score_desc") {
+        heroRows.sort((a, b) => b.totalScore - a.totalScore || a.defOrder - b.defOrder);
+    } else if (g_state.heroSortBy === "name_asc") {
+        heroRows.sort((a, b) => a.displayName.localeCompare(b.displayName, "zh-CN"));
+    }
+
+    // 3. 填充表格
+    let tbody = $("#heroCheckerBody");
+    tbody.empty();
+
+    for (let r of heroRows) {
+        let badgeClass = r.totalScore >= 9 ? "high" : (r.totalScore >= 5 ? "medium" : "");
+        let trHtml = `
+            <tr>
+                <td style="text-align: left; font-weight: 600;">${r.displayName}</td>
+                <td><span style="font-size:0.75rem; color:#94a3b8;">${r.faction}</span></td>
+                <td><span class="score-badge ${badgeClass}">${r.totalScore} / 15</span></td>
+                ${r.resL1.html}
+                ${r.resL2.html}
+                ${r.resL3.html}
+            </tr>
+        `;
+        tbody.append(trHtml);
+    }
+}
+
+// 生成路线目标表头
+function getLaneObjHeaderHtml(laneBattle, cls) {
+    let html = "";
+    if (!laneBattle || !laneBattle[0] || !laneBattle[0].objectives) return html;
+    for (let obj of laneBattle[0].objectives) {
+        if (obj.objectiveType === "Acing") continue;
+        let title = getObjectiveDesc(obj);
+        html += `<th class="${cls}" title="${title} (奖励分: ${obj.score})" style="font-size:0.75rem;">${title}</th>`;
+    }
+    return html;
+}
+
+// 目标描述翻译
+function getObjectiveDesc(obj) {
+    let type = obj.objectiveType;
+    let target = obj.objectiveTarget;
+    switch (type) {
+        case "DamageType":
+            return trans("DamageProfile_Raw_" + target + "_Name", g_textDict) || target;
+        case "NotDamageType":
+            return "非" + (trans("DamageProfile_Raw_" + target + "_Name", g_textDict) || target);
+        case "HasRangedAttack":
+            return "有远程";
+        case "HasNoRangedAttack":
+            return "无远程";
+        case "MaxHits":
+            return "连击≤" + target;
+        case "MinHits":
+            return "连击≥" + target;
+        case "Trait":
+            return trans("Traits/" + target + "_Name", g_textDict) || target;
+        case "NotTrait":
+            return "无" + (trans("Traits/" + target + "_Name", g_textDict) || target);
+        case "Faction":
+            return trans("Faction_" + target, g_textDict) || target;
+        case "NotFaction":
+            return "非" + (trans("Faction_" + target, g_textDict) || target);
+        case "UseNoSummons":
+            return "无召唤";
+        default:
+            return type;
+    }
+}
+
+// 检测单个英雄在单条路线的匹配情况
+function checkHeroInLane(hero, abilities, lane, cls) {
+    let html = "";
+    let matchCount = 0;
+
+    let objectives = (lane[0] && lane[0].objectives) ? lane[0].objectives : [];
+    let validObjCount = objectives.filter(o => o.objectiveType !== "Acing").length;
+
+    // 1. 禁用派系判定
+    if (lane[0] && lane[0].disallowedFactions) {
+        for (let f of lane[0].disallowedFactions) {
+            if (hero.FactionId === f) {
+                return {
+                    isDisallowed: true,
+                    matchCount: 0,
+                    html: `<td colspan='${validObjCount}' class='cell-disallowed'>派系禁用</td>`
+                };
+            }
+        }
+    }
+
+    // 2. 各目标条件判定
+    for (let obj of objectives) {
+        if (obj.objectiveType === "Acing") continue;
+        let match = false;
+        let type = obj.objectiveType;
+        let target = obj.objectiveTarget;
+
+        switch (type) {
+            case "DamageType":
+                match = containDamageType(target, hero, abilities);
+                break;
+            case "NotDamageType":
+                match = !containDamageType(target, hero, abilities);
+                break;
+            case "HasRangedAttack":
+                match = (hero.weapons && hero.weapons.length === 2);
+                break;
+            case "HasNoRangedAttack":
+                match = (hero.weapons && hero.weapons.length === 1);
+                break;
+            case "MaxHits":
+                if (hero.weapons && hero.weapons.length > 0) {
+                    match = (hero.weapons[hero.weapons.length - 1].hits <= Number(target));
+                }
+                break;
+            case "MinHits":
+                if (hero.weapons && hero.weapons.length > 0) {
+                    match = (hero.weapons[hero.weapons.length - 1].hits >= Number(target));
+                }
+                break;
+            case "Trait":
+                match = (hero.traits && hero.traits.includes(target));
+                break;
+            case "NotTrait":
+                match = (!hero.traits || !hero.traits.includes(target));
+                break;
+            case "Faction":
+                match = (hero.FactionId === target);
+                break;
+            case "NotFaction":
+                match = (hero.FactionId !== target);
+                break;
+            case "UseNoSummons":
+                match = true;
+                break;
+            default:
+                match = false;
+                break;
+        }
+
+        if (match) {
+            matchCount++;
+            html += `<td class="${cls}">✔</td>`;
+        } else {
+            html += `<td></td>`;
+        }
+    }
+
+    return {
+        isDisallowed: false,
+        matchCount,
+        html
+    };
+}
+
+// 伤害类型包含判断
+function containDamageType(damageType, hero, abilities) {
+    if (!hero || !hero.weapons || hero.weapons.length === 0) return false;
+    if (hero.weapons[0].DamageProfile === damageType) return true;
+    if (hero.weapons.length > 1 && hero.weapons[1].DamageProfile === damageType) return true;
+
+    if (hero.activeAbilities && abilities) {
+        for (let a of hero.activeAbilities) {
+            let ab = abilities[a];
+            if (ab && ab.constants) {
+                if (ab.constants.damageProfile === damageType || ab.constants.damageProfile_2 === damageType) {
+                    return true;
+                }
+            }
+        }
+    }
+    if (hero.passiveAbilities && abilities) {
+        for (let a of hero.passiveAbilities) {
+            let ab = abilities[a];
+            if (ab && ab.constants) {
+                if (ab.constants.damageProfile === damageType || ab.constants.damageProfile_2 === damageType) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// 渲染关卡敌军卡片 (按波次呈现)
+function renderBattleCards() {
+    if (!g_gameConfig || !g_currentEvent || !g_gameConfig.battles) return;
+    let lanes = g_currentEvent.lanes || [];
+    let laneObj = lanes[g_state.activeBattleLane];
+    if (!laneObj) return;
+
+    let battleSet = g_gameConfig.battles.battleSets[laneObj.battleSetId] || [];
+    let npcDict = g_gameConfig.units.npc || {};
+
+    // 顶部禁用派系提示
+    let disallowedText = "";
+    if (battleSet[0] && battleSet[0].disallowedFactions) {
+        let fNames = battleSet[0].disallowedFactions.map(f => trans("Faction_" + f, g_textDict));
+        disallowedText = "⚠️ 路线禁用派系: <strong>" + fNames.join("、") + "</strong>";
+    }
+    $("#battleLaneMetaNotice").html(disallowedText || "该路线无禁用派系");
+
+    let grid = $("#battleCardsGrid");
+    grid.empty();
+
+    for (let b of battleSet) {
+        let totalEnemiesInBattle = 0;
+        let wavesHtml = "";
+
+        for (let wIdx = 0; wIdx < (b.waves || []).length; wIdx++) {
+            let w = b.waves[wIdx];
+            let waveNr = wIdx + 1;
+            let armyCount = {};
+            let armyLevel = {};
+            let waveEnemyCount = 0;
+
+            for (let a of (w.army || [])) {
+                if (!a) continue;
+                let parts = a.split(":");
+                let id = parts[0];
+                let lvl = Number(parts[1]) || 1;
+                armyCount[id] = (armyCount[id] || 0) + 1;
+                armyLevel[id] = lvl;
+                waveEnemyCount++;
+                totalEnemiesInBattle++;
+            }
+
+            let enemiesInWaveHtml = "";
+            for (let id in armyCount) {
+                let npc = npcDict[id];
+                let name = id;
+                let hp = "-", dmg = "-", ar = "-";
+                if (npc) {
+                    name = npc.visualId ? trans(npc.visualId + "_ShortName", g_textDict) : trans(id + "_ShortName", g_textDict);
+                    let lvl = armyLevel[id];
+                    if (npc.stats && npc.stats[lvl - 1]) {
+                        let st = npc.stats[lvl - 1];
+                        hp = st.Health;
+                        dmg = st.Damage;
+                        ar = st.FixedArmor;
+                    }
+                }
+
+                enemiesInWaveHtml += `
+                    <div class="enemy-pill">
+                        <span class="enemy-name">${name} (Lv.${armyLevel[id]}) × ${armyCount[id]}</span>
+                        <span class="enemy-stats">HP:${hp} | 伤:${dmg} | 甲:${ar}</span>
+                    </div>
+                `;
+            }
+
+            wavesHtml += `
+                <div class="wave-group-block">
+                    <div class="wave-group-title">
+                        <span class="wave-badge">第 ${waveNr} 波</span>
+                        <span class="wave-enemy-count">共 ${waveEnemyCount} 名敌兵</span>
+                    </div>
+                    <div>${enemiesInWaveHtml}</div>
+                </div>
+            `;
+        }
+
+        let card = $(`
+            <div class="battle-card">
+                <div class="battle-card-title">
+                    <span>关卡 ${b.battleNr}</span>
+                    <span style="font-size:0.8rem; color:#94a3b8;">${b.waves.length} 波次 · 共 ${totalEnemiesInBattle} 名敌兵</span>
+                </div>
+                <div class="waves-container">${wavesHtml}</div>
+            </div>
+        `);
+        grid.append(card);
+    }
+}
+
+// 渲染宝箱明细与里程碑梯阶
+function renderLootTables() {
+    let series = getEventDataSeries();
+    let chestTbody = $("#chestDetailBody");
+    let milestoneTbody = $("#milestoneDetailBody");
+    chestTbody.empty();
+    milestoneTbody.empty();
+
+    // 1. 宝箱表
+    let prevShards = 0;
+    let prevCost = 0;
+    for (let i = 0; i < series.shards.length; i++) {
+        let curShards = series.shards[i];
+        let curCost = series.currencies[i] || 0;
+        let deltaShards = curShards - prevShards;
+        let deltaCost = curCost - prevCost;
+
+        chestTbody.append(`
+            <tr>
+                <td>${i + 1}</td>
+                <td>第 ${i + 1} 个宝箱</td>
+                <td>+${deltaShards}</td>
+                <td><strong>${curShards}</strong></td>
+                <td>${deltaCost}</td>
+                <td>${curCost.toLocaleString()}</td>
+            </tr>
+        `);
+
+        prevShards = curShards;
+        prevCost = curCost;
+    }
+
+    // 2. 里程碑表
+    let accNorm = 0;
+    let accPass = 0;
+    for (let i = 0; i < series.points.length; i++) {
+        let req = series.points[i];
+        let curAmt = series.pointsToCurrency[i];
+        accNorm += curAmt;
+        accPass += (curAmt + 15);
+
+        milestoneTbody.append(`
+            <tr>
+                <td>#${i + 1}</td>
+                <td>${req.toLocaleString()} 分</td>
+                <td>+${curAmt}</td>
+                <td>${accNorm.toLocaleString()}</td>
+                <td style="color:#a855f7;">${accPass.toLocaleString()} (+${15 * (i + 1)})</td>
+            </tr>
+        `);
+    }
+}
+
+// 规范化本地化文本
+function normalizeText(text) {
+    let dict = {};
+    if (!text || !text.mSource || !text.mSource.mTerms) return dict;
+    for (let t of text.mSource.mTerms) {
+        let term = t.Term;
+        if (!term) continue;
+        let n = "";
+        if (term.indexOf("Abilities") === 0) {
+            n = term.substring(10);
+        } else if (term.indexOf("Units/") === 0) {
+            n = term.substring(6);
+        } else if (term.indexOf("UnitDetails/") === 0) {
+            n = term.substring(12);
+        } else if (term.indexOf("Traits/") === 0) {
+            n = term;
+        } else if (term.indexOf("S/Ability") === 0) {
+            n = term;
+        } else if (term.indexOf("Faction_") === 0 || term.indexOf("DamageProfile_") === 0 || term.indexOf("LiveEvents/") === 0) {
+            n = term;
+        }
+        if (n !== "") {
+            if (!dict[n]) dict[n] = [];
+            let cleanedLanguages = (t.Languages || []).map(str => {
+                if (typeof str === "string") {
+                    return str.replace(/<[^>]*>/g, "");
+                }
+                return str;
+            });
+            dict[n] = dict[n].concat(cleanedLanguages);
+        }
+    }
+    return dict;
+}
+
+// 翻译工具函数
+function trans(key, dict) {
+    if (dict && (key in dict)) {
+        let val = dict[key];
+        if (Array.isArray(val) && val.length > 0 && val[0]) {
+            return val[0];
+        }
+        if (typeof val === "string" && val) {
+            return val;
+        }
+    }
+    if (FALLBACK_TRANSLATIONS[key]) {
+        return FALLBACK_TRANSLATIONS[key];
+    }
+    let cleanKey = key.replace(/^(Faction_|DamageProfile_Raw_|Traits\/)/, "").replace(/_Name$/, "");
+    if (FALLBACK_TRANSLATIONS[cleanKey]) {
+        return FALLBACK_TRANSLATIONS[cleanKey];
+    }
+    return key;
+}
+
+// 提取奖励中的指定资源数量
+function getRewardAmount(rewards, name) {
+    if (!rewards) return 0;
+    for (let r of rewards) {
+        if (r && r.includes(name)) {
+            let parts = r.split(":");
+            return Number(parts[parts.length - 1]) || 0;
+        }
+    }
+    return 0;
+}
+</script>
+</body>
+</html>

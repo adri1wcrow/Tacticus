@@ -1,0 +1,197 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <script src="js/dict_cn.js"></script>
+    <script>
+        //name, maxLevel, maxComponent, maxStar, rarity
+        var ranks = [
+            ["※", 55, 18, 14, 5]
+        ];
+        $(document).ready(function () {
+            $.getJSON("https://tacticus.cdn.bcebos.com/json/I2Languages_zh-CN.json", function (text) {
+                let textDict = normalizeText(text);
+                $.getJSON("https://tacticus.cdn.bcebos.com/json/GameConfig.json", function (configs) {
+                    let gameConfig = configs.clientGameConfig;
+                    let heroes = gameConfig.units.lineup;
+                    let abilities = gameConfig.units.abilities;
+                    let rank = ranks[0];
+                    let maxLevel = rank[1];
+                    for (let id in heroes) {
+                        let hero = heroes[id];
+                        let heroName = trans(id + "_ShortName", textDict) + "-" + trans(id + "_Title", textDict);
+                        let activeAbility = hero.activeAbilities && hero.activeAbilities.length > 0 ? hero.activeAbilities[0] : null;
+                        let passiveAbility = hero.passiveAbilities && hero.passiveAbilities.length > 0 ? hero.passiveAbilities[0] : null;
+                        $("#tbody").append(getTr(heroName, activeAbility, abilities));
+                        $("#tbody").append(getTr(heroName, passiveAbility, abilities));
+                    }
+                });
+            });
+
+            function getTr(heroName, ability, abilities){
+                if(ability == null) {
+                    return "<tr></tr>";
+                }
+                let tr = "<tr><td>" + heroName + "</td>";
+                if (ability && (ability in abilities)) {
+                    let skill = abilities[ability];
+                    let variableNames = Object.keys(skill.variables);
+                    tr += "<td>" + variableNames.join(",") + "</td>";
+                    let rarity = 0;
+                    for (let lv = 1; lv <= 55; lv++) {
+                        if(lv <= 8) rarity = 0;
+                        else if(lv <= 17) rarity = 1;
+                        else if(lv <= 26) rarity = 2;
+                        else if(lv <= 35) rarity = 3;
+                        else if(lv <= 50) rarity = 4;
+                        else rarity = 5;
+                        let vals = [];
+                        for (let vn of variableNames) {
+                            let val = skill.variables[vn][lv - 1];
+                            // skillValueCalc 逻辑
+                            if (typeof (val) == "string") {
+                                let arr = val.split(",");
+                                for (let i in arr) {
+                                    if (skill.variablesAffectedByRarityBonus && inArray(vn, skill.variablesAffectedByRarityBonus)) {
+                                        arr[i] = arr[i] * (1 + 0.2 * rarity);
+                                    }
+                                    vals.push(Number(arr[i] - 0.5).toFixed(0));
+                                }
+                            } else {
+                                let v = val;
+                                if (skill.variablesAffectedByRarityBonus && inArray(vn, skill.variablesAffectedByRarityBonus)) {
+                                    v = v * (1 + 0.2 * rarity);
+                                }
+                                vals.push(Number(v - 0.5).toFixed(0));
+                            }
+                        }
+                        tr += "<td>" + vals.join(",") + "</td>";
+                    }
+                } else {
+                    for (let lv = 1; lv <= 55; lv++) {
+                        tr += "<td></td>";
+                    }
+                }
+                tr += "</tr>";
+                return tr;
+            }
+            function inArray(n, arr) {
+                for (let x of arr) {
+                    if (n == x) return true;
+                }
+                return false;
+            }
+
+            function trans(key, map) {
+                if (key in map) {
+                    return map[key];
+                }
+                return key;
+            }
+
+            function normalizeText(text) {
+                let dict = {};
+                for (let t of text['mSource']['mTerms']) {
+                    let name = t['Term'];
+                    let n = "";
+                    if (name.indexOf("Abilities") == 0) {
+                        n = name.substring(10);
+                    } else if (name.indexOf("Units/") == 0) {
+                        n = name.substring(6);
+                    } else if (name.indexOf("UnitDetails/") == 0) {
+                        n = name.substring(12);
+                    } else if (name.indexOf("Traits/") == 0) {
+                        n = name;
+                    } else if (name.indexOf("S/Ability") == 0) {
+                        n = name;
+                    }
+                    if (n != "") {
+                        if (!(n in dict)) {
+                            dict[n] = [];
+                        }
+                        dict[n] = dict[n].concat(t['Languages']);
+                    }
+                }
+                for (let n in dict) {
+                    let arr = dict[n];
+                    for (let i in arr) {
+                        arr[i] = arr[i].replace(/<\/Style>/g, "</span>").replace(/<Style/g, "<span class");
+                        arr[i] = arr[i].replace(/<\/style>/g, "</span>").replace(/<style/g, "<span class");
+                        arr[i] = arr[i].replace(/<\/color>/g, "</span>").replace(/<color=/g, "<span class=color:");
+                        arr[i] = arr[i].replace(/<\/link>/g, "</span>").replace(/<link/g, "<span class");
+                    }
+                }
+                return dict;
+            }
+        });
+    </script>
+</head>
+<body>
+<table border="1">
+    <thead>
+    <tr>
+        <th>英雄名</th>
+        <th>技能变量</th>
+        <th>1</th>
+        <th>2</th>
+        <th>3</th>
+        <th>4</th>
+        <th>5</th>
+        <th>6</th>
+        <th>7</th>
+        <th>8</th>
+        <th>9</th>
+        <th>10</th>
+        <th>11</th>
+        <th>12</th>
+        <th>13</th>
+        <th>14</th>
+        <th>15</th>
+        <th>16</th>
+        <th>17</th>
+        <th>18</th>
+        <th>19</th>
+        <th>20</th>
+        <th>21</th>
+        <th>22</th>
+        <th>23</th>
+        <th>24</th>
+        <th>25</th>
+        <th>26</th>
+        <th>27</th>
+        <th>28</th>
+        <th>29</th>
+        <th>30</th>
+        <th>31</th>
+        <th>32</th>
+        <th>33</th>
+        <th>34</th>
+        <th>35</th>
+        <th>36</th>
+        <th>37</th>
+        <th>38</th>
+        <th>39</th>
+        <th>40</th>
+        <th>41</th>
+        <th>42</th>
+        <th>43</th>
+        <th>44</th>
+        <th>45</th>
+        <th>46</th>
+        <th>47</th>
+        <th>48</th>
+        <th>49</th>
+        <th>50</th>
+        <th>51</th>
+        <th>52</th>
+        <th>53</th>
+        <th>54</th>
+        <th>55</th>
+    </tr>
+    </thead>
+    <tbody id="tbody">
+    </tbody>
+</table>
+</body>
+</html>
+

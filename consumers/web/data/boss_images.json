@@ -1,0 +1,158 @@
+{
+  "sourceUrl": "https://tacticusdb.com/bosses",
+  "fetchedAt": "2026-12-01",
+  "bosses": {
+    "GuildBoss1MiniBoss1TyranWarriorLeviathan": {
+      "name": "Tyranid Prime",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tyran_warrior.webp"
+    },
+    "GuildBoss1Boss1TyranTervigonLeviathan": {
+      "name": "Tervigon",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_tervigon.webp"
+    },
+    "GuildBoss1MiniBoss2TyranWarriorKronos": {
+      "name": "Tyranid Prime",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tyran_warrior_02.webp"
+    },
+    "GuildBoss1Boss2TyranTervigonKronos": {
+      "name": "Tervigon",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_tervigon_02.webp"
+    },
+    "GuildBoss1MiniBoss3TyranWarriorGorgon": {
+      "name": "Tyranid Prime",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tyran_warrior_03.webp"
+    },
+    "GuildBoss1Boss3TyranTervigonGorgon": {
+      "name": "Tervigon",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_tervigon_03.webp"
+    },
+    "GuildBoss2Boss1TyranHiveTyrantLeviathan": {
+      "name": "Hive Tyrant",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_tyrant.webp"
+    },
+    "GuildBoss2Boss2TyranHiveTyrantKronos": {
+      "name": "Hive Tyrant",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_tyrant_02.webp"
+    },
+    "GuildBoss2Boss3TyranHiveTyrantGorgon": {
+      "name": "Hive Tyrant",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_tyrant_03.webp"
+    },
+    "GuildBoss3Minion3NecroMenhir": {
+      "name": "Triarchal Menhir",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_necro_menhir.webp"
+    },
+    "GuildBoss3Boss1NecroSilentKing": {
+      "name": "Szarekh",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_necro_silentking.webp"
+    },
+    "GuildBoss4MiniBoss1OrksBigMek": {
+      "name": "Gibbascrapz",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_orkss_mek.webp"
+    },
+    "GuildBoss4Boss1OrksGhazghkull": {
+      "name": "Ghazghkull",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_ghazghkull.webp"
+    },
+    "GuildBoss4MiniBoss2OrksNob": {
+      "name": "Tanksmasha",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_orkss_nob.webp"
+    },
+    "GuildBoss5MiniBoss1DeathRotbone": {
+      "name": "Nauseous Rotbone",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_death_rotbone.webp"
+    },
+    "GuildBoss5Boss1DeathMortarion": {
+      "name": "Mortarion",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_mortarion.webp"
+    },
+    "GuildBoss5MiniBoss2DeathBlightbringer": {
+      "name": "Corrodius",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_death_blightbringer.webp"
+    },
+    "GuildBoss6MiniBoss1TyranNeurothrope": {
+      "name": "Neurothrope",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tyran_neurothrope.webp"
+    },
+    "GuildBoss6Boss1TyranScreamerKiller": {
+      "name": "Screamer-Killer",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_screamerkiller.webp"
+    },
+    "GuildBoss6MiniBoss2TyranWingedPrime": {
+      "name": "Winged Prime",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tyran_wingedprime.webp"
+    },
+    "GuildBoss7MiniBoss1AstraPrimarisPsy": {
+      "name": "Sibyll Devine",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_astra_psyker.webp"
+    },
+    "GuildBoss7Boss1AstraRogaldorn": {
+      "name": "Rogal Dorn",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_rogaldorn.webp"
+    },
+    "GuildBoss7MiniBoss2AstraOrdnance": {
+      "name": "Thaddeus Noble",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_astra_ordnance.webp"
+    },
+    "GuildBoss8MiniBoss1EldarAutarch": {
+      "name": "Aethana",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_aelda_autarch.webp"
+    },
+    "GuildBoss8Boss1EldarAvatar": {
+      "name": "Avatar of Khaine",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_avatar.webp"
+    },
+    "GuildBoss8MiniBoss2EldarFarseer": {
+      "name": "Eldryon",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_aelda_farseer.webp"
+    },
+    "GuildBoss9MiniBoss1ThousSorcerer": {
+      "name": "Thaumachus",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_thous_sorcerer.webp"
+    },
+    "GuildBoss9Boss1ThousMagnus": {
+      "name": "Magnus",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_magnus.webp"
+    },
+    "GuildBoss9MiniBoss2ThousInfernalMaster": {
+      "name": "Abraxas",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_thous_infernal.webp"
+    },
+    "GuildBoss10MiniBoss1AdmecMarshall": {
+      "name": "Tan Gi'da",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_admec_marshall.webp"
+    },
+    "GuildBoss10Boss1AdmecBelisarius": {
+      "name": "Belisarius Cawl",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_belisarius.webp"
+    },
+    "GuildBoss10MiniBoss2AdmecManipulus": {
+      "name": "Actus",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_admec_manipulus.webp"
+    },
+    "GuildBoss11MiniBoss1TauMarksman": {
+      "name": "Sho'syl",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tauta_marksman.webp"
+    },
+    "GuildBoss11Boss1TauRiptide": {
+      "name": "Riptide",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_riptide.webp"
+    },
+    "GuildBoss11MiniBoss2TauCrisis": {
+      "name": "Re'vas",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_tauta_crisis.webp"
+    },
+    "GuildBoss12MiniBoss1DarkaTerminator": {
+      "name": "Baraqiel",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_darka_terminator.webp"
+    },
+    "GuildBoss12Boss1DarkaLion": {
+      "name": "Lion El'Jonson",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_guild_lion.webp"
+    },
+    "GuildBoss12MiniBoss2DarkaCompanion": {
+      "name": "Forcas",
+      "imageUrl": "https://tacticusdb.com/images/generated/characters/portrait_darka_companion.webp"
+    }
+  }
+}

@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tacticus 5周大周期活动日历 (第3周期)</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <style>
+        :root {
+            --color-ta: #7c3aed;
+            --color-ce: #0284c7;
+            --color-hre: #ea580c;
+            --color-quest: #e11d48;
+            --color-gw: #b91c1c;
+            --color-mow: #475569;
+            --color-lre: #d97706;
+            --color-hse: #059669;
+            --color-banner: #1d4ed8;
+            --color-bp: #0284c7;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 24px 16px 80px;
+        }
+
+        .container-fluid {
+            max-width: 1600px;
+        }
+
+        .header-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-title {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cycle-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            vertical-align: middle;
+        }
+
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            margin-right: 10px;
+            margin-top: 8px;
+        }
+
+        .meta-pill strong {
+            color: #f8fafc;
+            margin-left: 4px;
+        }
+
+        .legend-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .legend-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.15);
+        }
+
+        .legend-item.disabled {
+            opacity: 0.35;
+            filter: grayscale(0.8);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            display: inline-block;
+        }
+
+        .bg-ta { background-color: var(--color-ta); color: #ffffff; }
+        .bg-ce { background-color: var(--color-ce); color: #ffffff; }
+        .bg-hre { background-color: var(--color-hre); color: #ffffff; }
+        .bg-quest { background-color: var(--color-quest); color: #ffffff; }
+        .bg-gw { background-color: var(--color-gw); color: #ffffff; }
+        .bg-mow { background-color: var(--color-mow); color: #ffffff; }
+        .bg-lre { background-color: var(--color-lre); color: #ffffff; }
+        .bg-hse { background-color: var(--color-hse); color: #ffffff; }
+        .bg-banner { background-color: var(--color-banner); color: #ffffff; }
+
+        .border-ta { border-color: #6d28d9 !important; }
+        .border-ce { border-color: #0369a1 !important; }
+        .border-hre { border-color: #c2410c !important; }
+        .border-quest { border-color: #be123c !important; }
+        .border-gw { border-color: #991b1b !important; }
+        .border-mow { border-color: #334155 !important; }
+        .border-lre { border-color: #b45309 !important; }
+        .border-hse { border-color: #047857 !important; }
+        .border-banner { border-color: #1e40af !important; }
+
+        .nav-tabs {
+            border-bottom: 2px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs .nav-link {
+            color: #94a3b8;
+            font-weight: 600;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #f8fafc;
+            background: rgba(51, 65, 85, 0.4);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #38bdf8;
+            background: #1e293b;
+            border-bottom: 2px solid #38bdf8;
+        }
+
+        /* 连续周日历轨道视图 (Weekly Multi-Track Continuous Calendar) */
+        .calendar-controls-bar {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls-hint {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .controls-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .week-jump-group {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .week-jump-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .week-jump-btn {
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .week-jump-btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
+            transform: translateY(-1px);
+        }
+
+        .mode-toggle-group {
+            display: inline-flex;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .mode-toggle-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .mode-toggle-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .week-calendar-block {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 26px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+            scroll-margin-top: 24px;
+        }
+
+        .week-calendar-header {
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .week-title-badge {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 4px 14px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .week-range-text {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-left: 10px;
+        }
+
+        .week-events-count-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid #475569;
+            color: #38bdf8;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            margin-left: 8px;
+        }
+
+        .week-strategy-tip {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 8px 14px;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .week-track-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .week-track-grid-header {
+            display: grid;
+            grid-template-columns: 150px repeat(7, minmax(130px, 1fr));
+            gap: 6px;
+            margin-bottom: 4px;
+            min-width: 1060px;
+        }
+
+        .track-header-title {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .day-column-header {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+
+        .day-column-header.weekend {
+            background: rgba(244, 63, 94, 0.08);
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+
+        .day-column-header.weekend .col-day-name {
+            color: #fb7185;
+        }
+
+        .day-column-header.today {
+            border: 2px solid #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+
+        .col-day-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .col-day-date {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            font-family: Consolas, monospace;
+            margin-top: 2px;
+        }
+
+        .track-row {
+            display: grid;
+            grid-template-columns: 150px repeat(7, minmax(130px, 1fr));
+            gap: 6px;
+            min-height: 44px;
+            align-items: stretch;
+            transition: opacity 0.2s;
+            min-width: 1060px;
+        }
+
+        .track-label-col {
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+            border-width: 1px;
+            border-style: solid;
+        }
+
+        .track-label-col.empty-track {
+            background: #0f172a;
+            border-color: #334155;
+            color: #64748b;
+            opacity: 0.65;
+        }
+
+        .track-type-icon {
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .track-type-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .track-cells-grid {
+            grid-column: 2 / span 7;
+            display: grid;
+            grid-template-columns: repeat(7, minmax(130px, 1fr));
+            gap: 6px;
+            position: relative;
+            min-height: 44px;
+        }
+
+        .bg-grid-slot {
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px dashed rgba(51, 65, 85, 0.6);
+            border-radius: 8px;
+            min-height: 44px;
+            grid-row: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-grid-slot.empty-slot {
+            background: rgba(15, 23, 42, 0.25);
+            border: 1px dashed rgba(51, 65, 85, 0.35);
+        }
+
+        .bg-grid-slot.today-col {
+            background: rgba(56, 189, 248, 0.06);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .empty-slot-hint {
+            font-size: 0.7rem;
+            color: #475569;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .continuous-event-bar {
+            grid-row: 1;
+            z-index: 2;
+            margin: 4px 0;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 1px solid transparent;
+        }
+
+        .continuous-event-bar:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.22);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+        }
+
+        .continuous-event-bar .bar-prefix {
+            font-size: 0.72rem;
+            margin-right: 4px;
+            opacity: 0.95;
+            flex-shrink: 0;
+            font-weight: 800;
+        }
+
+        .continuous-event-bar .bar-code-badge {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.72rem;
+            font-family: Consolas, monospace;
+            margin-right: 6px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .continuous-event-bar .bar-title-text {
+            flex-grow: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .continuous-event-bar .bar-tag {
+            font-size: 0.72rem;
+            opacity: 0.9;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .continuous-event-bar .bar-suffix {
+            font-size: 0.72rem;
+            margin-left: 4px;
+            opacity: 0.95;
+            flex-shrink: 0;
+            font-weight: 800;
+        }
+
+        .continuous-event-bar.continues-left {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-left: 3px dashed rgba(255, 255, 255, 0.85) !important;
+        }
+
+        .continuous-event-bar.continues-right {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            border-right: 3px dashed rgba(255, 255, 255, 0.85) !important;
+        }
+
+        .continuous-event-bar.rounded-start {
+            border-top-left-radius: 8px !important;
+            border-bottom-left-radius: 8px !important;
+        }
+
+        .continuous-event-bar.rounded-end {
+            border-top-right-radius: 8px !important;
+            border-bottom-right-radius: 8px !important;
+        }
+
+        .gantt-wrap {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .gantt-header {
+            display: grid;
+            grid-template-columns: 240px repeat(35, minmax(36px, 1fr));
+            gap: 2px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .gantt-day-col {
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .gantt-day-col.weekend {
+            color: #fb7185;
+        }
+
+        .gantt-row {
+            display: grid;
+            grid-template-columns: 240px repeat(35, minmax(36px, 1fr));
+            gap: 2px;
+            align-items: center;
+            margin-bottom: 8px;
+            min-height: 38px;
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+        }
+
+        .gantt-row-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 10px;
+        }
+
+        .gantt-bar {
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .gantt-bar:hover {
+            filter: brightness(1.2);
+            transform: translateY(-1px);
+        }
+
+        .card-week {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-week-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .week-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+
+        .week-range {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .unit-chip {
+            display: inline-flex;
+            align-items: center;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin: 2px 4px 2px 0;
+        }
+
+        .unit-chip .unit-title {
+            color: #94a3b8;
+            margin-left: 4px;
+            font-size: 0.7rem;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #334155;
+            padding: 20px 24px;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #334155;
+            padding: 16px 24px;
+        }
+
+        .detail-section {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .detail-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #38bdf8;
+            margin-bottom: 6px;
+        }
+
+        .tooltip-inner {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid #475569 !important;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            font-size: 0.8rem;
+            padding: 8px 12px;
+            text-align: left;
+            max-width: 280px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="header-box">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h1 class="header-title">
+                    <span>战锤40K：战术 5周大周期活动日历</span>
+                    <span class="cycle-badge">第 3 周期 (Cycle 3)</span>
+                </h1>
+                <div class="d-flex flex-wrap">
+                    <div class="meta-pill">📅 周期起止：<strong>2026-10-11 至 2026-11-14 (共 35 天)</strong></div>
+                    <div class="meta-pill">🛡️ 战斗通行证英雄：<strong>弗卡斯·守誓者 (内环伴卫)</strong></div>
+                    <div class="meta-pill">⏳ 周期状态：<strong>未开始 (还有 7 天)</strong></div>
+                    <div class="meta-pill">⚡ 前瞻事件：<strong>10月10日 逆潮之战与终点站生存卡池已提前打响！</strong></div>
+                </div>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <button class="btn btn-outline-info btn-sm me-2" onclick="showCycleStrategyModal()">
+                    📖 周期战略备战建议
+                </button>
+                <button class="btn btn-outline-warning btn-sm" onclick="showOverlapAlertModal()">
+                    ⭐ 黄金重叠期吃分指南
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="legend-card">
+        <div class="legend-title">🎨 活动类型预设配色与快速过滤 (点击可高亮或隐藏)：</div>
+        <div class="d-flex flex-wrap align-items-center" id="legendContainer">
+            <div class="legend-item bg-ta border-ta" data-type="ta" onclick="toggleTypeFilter('ta')">
+                <span class="legend-dot" style="background:#ffffff;"></span>锦标赛 (TA)
+            </div>
+            <div class="legend-item bg-ce border-ce" data-type="ce" onclick="toggleTypeFilter('ce')">
+                <span class="legend-dot" style="background:#ffffff;"></span>限时战役 (CE)
+            </div>
+            <div class="legend-item bg-hre border-hre" data-type="hre" onclick="toggleTypeFilter('hre')">
+                <span class="legend-dot" style="background:#ffffff;"></span>新英雄活动 (HRE)
+            </div>
+            <div class="legend-item bg-quest border-quest" data-type="quest" onclick="toggleTypeFilter('quest')">
+                <span class="legend-dot" style="background:#ffffff;"></span>英雄冒险 (Hero Quest)
+            </div>
+            <div class="legend-item bg-gw border-gw" data-type="gw" onclick="toggleTypeFilter('gw')">
+                <span class="legend-dot" style="background:#ffffff;"></span>公会战 (Guild War)
+            </div>
+            <div class="legend-item bg-mow border-mow" data-type="mow" onclick="toggleTypeFilter('mow')">
+                <span class="legend-dot" style="background:#ffffff;"></span>战争机器 (MoW)
+            </div>
+            <div class="legend-item bg-lre border-lre" data-type="lre" onclick="toggleTypeFilter('lre')">
+                <span class="legend-dot" style="background:#ffffff;"></span>传说之路 (LRE)
+            </div>
+            <div class="legend-item bg-hse border-hse" data-type="hse" onclick="toggleTypeFilter('hse')">
+                <span class="legend-dot" style="background:#ffffff;"></span>主界面运营增益 (HSE·全统一绿)
+            </div>
+            <div class="legend-item bg-banner border-banner" data-type="banner" onclick="toggleTypeFilter('banner')">
+                <span class="legend-dot" style="background:#ffffff;"></span>神圣征召卡池 (Banners·全统一蓝)
+            </div>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="resetFilter()">重置全部显示</button>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs" id="viewTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-grid" data-bs-toggle="tab" data-bs-target="#view-grid" type="button" role="tab">
+                🗓️ 5周全景月历网格 (Grid Calendar)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-gantt" data-bs-toggle="tab" data-bs-target="#view-gantt" type="button" role="tab">
+                📊 活动横向甘特时间线 (Gantt Timeline)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-weekly" data-bs-toggle="tab" data-bs-target="#view-weekly" type="button" role="tab">
+                📋 周度核心档案表 (Weekly Overview)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="viewTabsContent">
+        <div class="tab-pane fade show active" id="view-grid" role="tabpanel">
+            <div class="calendar-controls-bar">
+                <div class="controls-hint">
+                    <span>💡 <strong>通道视图说明：</strong>同类型活动在周内严格位于同一行通道，多日活动以连续色块跨越展现；无活动时显示对齐空槽。</span>
+                </div>
+                <div class="controls-actions">
+                    <div class="week-jump-group">
+                        <span class="week-jump-label">跳转周：</span>
+                        <button class="week-jump-btn" onclick="scrollToWeek(1)">第1周</button>
+                        <button class="week-jump-btn" onclick="scrollToWeek(2)">第2周</button>
+                        <button class="week-jump-btn" onclick="scrollToWeek(3)">第3周</button>
+                        <button class="week-jump-btn" onclick="scrollToWeek(4)">第4周</button>
+                        <button class="week-jump-btn" onclick="scrollToWeek(5)">第5周</button>
+                    </div>
+                    <div class="mode-toggle-group">
+                        <button id="modeBtnCompact" class="mode-toggle-btn active" onclick="setCalendarDisplayMode('compact')">
+                            ⚡ 紧凑活跃通道
+                        </button>
+                        <button id="modeBtnAll" class="mode-toggle-btn" onclick="setCalendarDisplayMode('all')">
+                            📐 全类别严格对齐
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="continuousCalendarContainer">
+                <!-- 由 renderGridCalendar() 动态生成 5 周连续轨道日历 -->
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="view-gantt" role="tabpanel">
+            <div class="gantt-wrap">
+                <div class="gantt-header" id="ganttHeaderRow">
+                </div>
+                <div id="ganttBodyRows">
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="view-weekly" role="tabpanel">
+            <div id="weeklyCardsContainer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="eventDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <span id="modalTypeBadge" class="badge me-2"></span>
+                    <h5 class="modal-title d-inline font-weight-bold" id="modalEventTitle"></h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalEventBody">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CYCLE_INFO = {
+    cycle_number: 3,
+    start_date: "2026-10-11",
+    end_date: "2026-11-14",
+    total_days: 35,
+    today_str: "2026-10-07"
+};
+
+const EVENTS_DATABASE = [
+    {
+        id: "ta_1",
+        type: "ta",
+        category: "fixed",
+        title_cn: "锦标赛 TA 1 (阵营战·征服)",
+        title_en: "Tournament Arena 1: Faction war Conquest",
+        code: "TA-1",
+        colorClass: "bg-ta",
+        borderClass: "border-ta",
+        start_date: "2026-10-14",
+        end_date: "2026-10-17",
+        start_day: 4,
+        end_day: 7,
+        duration: "4 天 (80小时)",
+        summary: "实时同步 PvP 阵营战·征服模式，最高传说稀有度，禁止部署战争机器。",
+        description: "实时同步 PvP 锦标赛竞技场 (持续 80 小时)。模式：阵营战·征服模式 (Faction war Conquest)。上限：传说 (Legendary)。规则：禁止部署战争机器 (No MoW)。根据阵营协同占点获取积分夺取最终宝箱。",
+        rules: "• 禁止部署战争机器 (No Machines of War)\n• 占领占领点获得胜利积分\n• 纯步兵/怪兽阵容拼临场机动调度与光环协同",
+        strategy: "由于缺少战争机器的远程火力压制，高机动的近战突击角色（如黑色圣堂、圣血天使或野狼，利用戈德斯维尔、朗格纳等先手冲锋抢点）优势巨大。"
+    },
+    {
+        id: "ce",
+        type: "ce",
+        category: "fixed",
+        title_cn: "限时战役 (CE)",
+        title_en: "Campaign Event",
+        code: "CE",
+        colorClass: "bg-ce",
+        borderClass: "border-ce",
+        start_date: "2026-10-15",
+        end_date: "2026-10-28",
+        start_day: 5,
+        end_day: 18,
+        duration: "14 天",
+        summary: "专属限时关卡挑战，使用活动专属体力攻克各阶段挑战，解锁特定英雄与高级材料。",
+        description: "持续 14 天的专属限时战役副本。消耗活动战役专属体力攻克各阶段挑战关卡，收集并解锁特定英雄与稀有升级材料。",
+        rules: "• 拥有独立活动战役体力槽\n• 分普通与极难挑战关卡\n• 产出高阶徽章与角色碎片",
+        strategy: "每天活动体力切勿溢出，优先通关首通挑战以拿满首通奖励材料。"
+    },
+    {
+        id: "hre",
+        type: "hre",
+        category: "fixed",
+        title_cn: "新英雄首发活动 (HRE)",
+        title_en: "Hero Release Event",
+        code: "HRE",
+        colorClass: "bg-hre",
+        borderClass: "border-hre",
+        start_date: "2026-10-18",
+        end_date: "2026-10-31",
+        start_day: 8,
+        end_day: 21,
+        duration: "14 天",
+        summary: "新英雄首发解锁活动，消耗普通战役体力、参与日常玩法获取活动代币提升星级。",
+        description: "核心新角色首发活动，持续整整 14 天。通过完成 21 阶段任务包、消耗普通战役体力、参与竞技场及突袭等全游戏行为获取活动代币，直接解锁新英雄并冲击更高星级军衔。",
+        rules: "• 21 阶段任务链逐步解锁\n• 每次战役消耗 1 点体力折算为活动代币\n• 活动宝箱产出全新英雄碎片与升星徽章",
+        strategy: "10/18~10/31 期间强烈建议每天买满 50 + 110 黑石体力，体力转化率最高，能稳上史诗甚至传说星级。"
+    },
+    {
+        id: "quest_1",
+        type: "quest",
+        category: "fixed",
+        title_cn: "英雄冒险 1 (努巴里·沙尔达)",
+        title_en: "Hero Quest 1: Nubari Shal'Dar",
+        code: "Quest-1",
+        colorClass: "bg-quest",
+        borderClass: "border-quest",
+        start_date: "2026-10-21",
+        end_date: "2026-10-23",
+        start_day: 11,
+        end_day: 13,
+        duration: "3 天",
+        summary: "火蜥蜴阵营新英雄努巴里·沙尔达主题挑战副本，限制盟友：极限战士、修女会、圣血天使。",
+        description: "火蜥蜴阵营新英雄【努巴里·沙尔达】(Salamanders Nubari Shal'Dar) 主题挑战副本 (为期 3 天)。限制出战盟友阵营：极限战士 (Ultramarines)、战斗修女会 (Adepta Sororitas)、圣血天使 (Blood Angels)。",
+        rules: "• 仅限指定盟友阵营角色入场\n• 关卡分普通、罕见、史诗三种难度\n• 产出努巴里角色碎片与高阶徽章",
+        strategy: "主力准备贝尔特斯、伊莎贝拉、瓦罗·提古里乌斯或圣血天使突击兵，即可轻松打通普通与罕见关卡扫荡换取碎片。"
+    },
+    {
+        id: "gw",
+        type: "gw",
+        category: "fixed",
+        title_cn: "公会战 (Guild War)",
+        title_en: "Guild War",
+        code: "GW",
+        colorClass: "bg-gw",
+        borderClass: "border-gw",
+        start_date: "2026-10-24",
+        end_date: "2026-11-07",
+        start_day: 14,
+        end_day: 28,
+        duration: "15 天",
+        summary: "大型全公会跨服对抗战，包含布防备战与多轮进攻对抗，产出海量公会代币与物资。",
+        description: "跨度为期 15 天的公会阵营战（包含备战布防期与多轮作战对抗）。全公会成员协同攻防争夺战场要塞，产出大量公会商店代币与高阶战略物资。",
+        rules: "• 依据防守建筑布置合理防守队伍\n• 进攻时必须合理分配阵容稀有度\n• 与公会成员协调集火敌方战略枢纽",
+        strategy: "提前分配防守格子，高战力主力守核心防御塔，利用恶心腐骨、伊莎贝拉等坚挺肉盾拖延进攻方回合。"
+    },
+    {
+        id: "ta_2",
+        type: "ta",
+        category: "fixed",
+        title_cn: "锦标赛 TA 2 (能量符文·积分赛)",
+        title_en: "Tournament Arena 2: Power-Ups",
+        code: "TA-2",
+        colorClass: "bg-ta",
+        borderClass: "border-ta",
+        start_date: "2026-10-27",
+        end_date: "2026-10-30",
+        start_day: 17,
+        end_day: 20,
+        duration: "4 天 (80小时)",
+        summary: "能量符文抢夺战，允许部署战争机器，宝箱额外包含阿玛吉多顿补给物资。",
+        description: "实时同步 PvP 锦标赛 (持续 80 小时)。模式：能量符文争夺 (Power-Ups)。上限：传说 (Legendary)。规则：允许部署战争机器 (Allows MoW)。宝箱奖励：包含阿玛吉多顿补给物资 (Armageddon Supplies)。",
+        rules: "• 允许部署战争机器 (Allows Machines of War)\n• 地图随机刷新伤害/护甲/移速符文\n• 击败敌方或率先吃符文获得压制力",
+        strategy: "必须携带高伤害或范围轰炸的 MoW（如生化迫击炮、恶魔引擎），开局抢占伤害符文后直接一击必杀敌方核心单位。"
+    },
+    {
+        id: "mow",
+        type: "mow",
+        category: "fixed",
+        title_cn: "战争机器 (MoW)",
+        title_en: "Machine of War Event",
+        code: "MoW",
+        colorClass: "bg-mow",
+        borderClass: "border-mow",
+        start_date: "2026-11-02",
+        end_date: "2026-11-07",
+        start_day: 23,
+        end_day: 28,
+        duration: "6 天",
+        summary: "战争兵器特殊突袭防卫关卡，挑战防守收集战争机器组件、高阶弹药与专属升级材料。",
+        description: "专属战争兵器（Machine of War）解锁与强化活动（为期 6 天）。挑战特殊防卫关卡，收集战争兵器组件、高阶弹药以及专属升级材料。",
+        rules: "• 挑战 MoW 专属攻防关卡\n• 积累点数兑换弹药箱与齿轮升级组件\n• 提升上阵战争机器基础属性与弹幕威力",
+        strategy: "配齐高续航与对单体高爆发的防卫队伍，利用每天的重置次数拿满弹药补给。"
+    },
+    {
+        id: "lre",
+        type: "lre",
+        category: "fixed",
+        title_cn: "传说之路 LRE (法比乌斯·拜尔)",
+        title_en: "LRE: Chosen of the Dark Gods",
+        code: "LRE",
+        colorClass: "bg-lre",
+        borderClass: "border-lre",
+        start_date: "2026-11-08",
+        end_date: "2026-11-14",
+        start_day: 29,
+        end_day: 35,
+        duration: "7 天",
+        summary: "混沌顶级传说英雄法比乌斯·拜尔专属传说之路活动【黑暗诸神选民】，三大轨道直接解锁传说！",
+        description: "顶级混沌传说英雄【法比乌斯·拜尔】(Fabius Bile) 专属传说之路活动【黑暗诸神选民】(Chosen of the Dark Gods)。分 Alpha、Beta、Gamma 三大轨道，包含多种苛刻队伍特质限制，考验全卡池广度，通关高层轨道兑换传说英雄碎片直接解锁！",
+        rules: "• Alpha / Beta / Gamma 三大独立轨道\n• 纯近战、动力武器、特定阵营等严苛限制\n• 无限重试，通关高波次直接兑换碎片",
+        strategy: "【恶心腐骨 + 马拉杜斯 + 泰弗斯】混沌防守铁三角不可或缺；针对蜂拥而至的杂兵轨道，【耶格修士 (Brother Jaeger)】的无限反击是单人守路的通关神器！"
+    },
+    {
+        id: "quest_2",
+        type: "quest",
+        category: "fixed",
+        title_cn: "英雄冒险 2 (金姆·斯卡斯特伦)",
+        title_en: "Hero Quest 2: Kimm Skârstreng",
+        code: "Quest-2",
+        colorClass: "bg-quest",
+        borderClass: "border-quest",
+        start_date: "2026-11-11",
+        end_date: "2026-11-13",
+        start_day: 32,
+        end_day: 34,
+        duration: "3 天",
+        summary: "沃坦同盟英雄金姆·斯卡斯特伦主题挑战副本，限制盟友：极限战士、钛族。",
+        description: "沃坦同盟英雄【金姆·斯卡斯特伦】(Leagues of Votann Kimm Skârstreng) 主题挑战副本 (为期 3 天)。限制出战盟友阵营：极限战士 (Ultramarines)、钛族 (T'au)。",
+        rules: "• 仅限指定盟友阵营角色入场\n• 关卡分普通、罕见、史诗三种难度\n• 产出金姆角色碎片与高阶徽章",
+        strategy: "准备好小马哥（卡尔加）、提古里乌斯，配合钛族远程射击核心（安德·舒尔、影日、危机机甲）进行远程风筝即可。"
+    },
+    {
+        id: "hse_tide",
+        type: "hse",
+        category: "hse",
+        title_cn: "逆潮之战 (Against the Tide)",
+        title_en: "Against the Tide",
+        code: "HSE-1",
+        colorClass: "bg-hse",
+        borderClass: "border-hse",
+        start_date: "2026-10-10",
+        end_date: "2026-10-16",
+        start_day: 0,
+        end_day: 6,
+        duration: "7 天",
+        summary: "击败敌方波次换取点数，奖励含军械、情报、远征点数、随机碎片及终点站活动代币 (等级20+)。",
+        description: "击败各模式敌方波次获取积分，兑换军械、情报、远征圣战积分、随机角色碎片以及用于'终点站 (Terminus)'生存活动的专属代币（需要玩家等级20+）。",
+        rules: "• 在打捞、突袭、生存模式及 LRE 中击败敌人波次 (Waves)\n• 击败每波敌人均提供活动点数\n• 解锁阶段里程碑物资与生存代币",
+        strategy: "每日将打捞与突袭的挑战代币打满，并在终点站 (Terminus) 生存战中尽可能多撑几波，收益直接拉满。"
+    },
+    {
+        id: "hse_psyker",
+        type: "hse",
+        category: "hse",
+        title_cn: "灵能者增幅 (Psyker Boost)",
+        title_en: "Psyker Boost",
+        code: "HSE-2",
+        colorClass: "bg-hse",
+        borderClass: "border-hse",
+        start_date: "2026-10-19",
+        end_date: "2026-10-22",
+        start_day: 9,
+        end_day: 12,
+        duration: "4 天",
+        summary: "竞技场灵能者三维 +20%，在竞技场/突袭/打捞享 3 倍经验 (3x XP)，用灵能者击杀敌方拿分！",
+        description: "竞技场中灵能者属性 +20%（生命、伤害、护甲），且在竞技场、突袭与打捞中获得 3 倍经验值 (3x XP)；使用灵能者击败非召唤敌人获取活动积分。",
+        rules: "• 灵能者在竞技场享 +20% 属性加成\n• 竞技场、突袭、打捞获得整整 3 倍角色经验 (3x XP)\n• 击杀目标必须由【我方灵能者】击杀（排除召唤物）",
+        strategy: "把所有突袭和打捞队伍换上核心灵能者（埃尔德里昂、墨菲斯托、提古里乌斯、阿利曼），几天内迅速把灵能者等级升到当前品阶上限。"
+    },
+    {
+        id: "hse_imperator",
+        type: "hse",
+        category: "hse",
+        title_cn: "全服统御行动 (Operation Imperator)",
+        title_en: "Operation Imperator",
+        code: "HSE-3",
+        colorClass: "bg-hse",
+        borderClass: "border-hse",
+        start_date: "2026-10-26",
+        end_date: "2026-11-01",
+        start_day: 16,
+        end_day: 22,
+        duration: "7 天",
+        summary: "全服世界事件：用星界军、黑色圣堂或太空野狼击杀敌方单位，全服共享进度解锁大奖！",
+        description: "全服合作世界事件。在竞技场、锦标赛竞技场、突袭与打捞中使用星界军、黑色圣堂或太空野狼击败非召唤单位获取积分，全服玩家共享进度达成里程碑大奖。",
+        rules: "• 必须由【星界军、黑色圣堂、太空野狼】单位击杀\n• 覆盖竞技场、TA 锦标赛、突袭、打捞等所有战斗\n• 全服玩家积分累加，共同冲击高阶箱子",
+        strategy: "与同期的【阵营聚焦】完美重叠！全队直接上纯黑色圣堂或纯星界军，一局同时吃 5 倍经验 + 推进全服击杀里程碑。"
+    },
+    {
+        id: "hse_focus",
+        type: "hse",
+        category: "hse",
+        title_cn: "阵营聚焦 (Faction Focus)",
+        title_en: "Faction Focus",
+        code: "HSE-4",
+        colorClass: "bg-hse",
+        borderClass: "border-hse",
+        start_date: "2026-10-26",
+        end_date: "2026-11-01",
+        start_day: 16,
+        end_day: 22,
+        duration: "7 天",
+        summary: "队伍中每多一个同阵营角色加成 +100% 经验，最高 5 人同阵营享 5 倍狂暴经验 (+400%)！",
+        description: "队伍中每多一个同阵营出战角色，该阵营角色获得 +100% 经验值（最高 +400% 即 5 倍经验，覆盖竞技场、锦标赛、突袭、打捞）；依据队伍中出战人数最多的阵营人数获取活动积分。",
+        rules: "• 2人同阵营 = +100% (2x XP)\n• 3人同阵营 = +200% (3x XP)\n• 4人同阵营 = +300% (4x XP)\n• 5人同阵营 = +400% (5x XP 顶级经验爆发！)",
+        strategy: "强烈推荐出战 5 名纯黑色圣堂或 5 名纯星界军，平时缺经验书的帝国角色在此阶段集中刷经验，效率比平时高 5 倍！"
+    },
+    {
+        id: "hse_surge",
+        type: "hse",
+        category: "hse",
+        title_cn: "亚空间涌动 (Warp Surge)",
+        title_en: "Warp Surge",
+        code: "HSE-5",
+        colorClass: "bg-hse",
+        borderClass: "border-hse",
+        start_date: "2026-11-05",
+        end_date: "2026-11-08",
+        start_day: 26,
+        end_day: 29,
+        duration: "4 天",
+        summary: "竞技场混沌角色属性+20%，享 2.5x~5x 阶梯经验，开局刷 2 只恶魔，击杀混沌敌人拿分！",
+        description: "竞技场混沌角色属性 +20%（伤害、生命、护甲），并根据稀有度获得高额经验倍率（普通2.5x、罕见3x、稀有3.5x、史诗4x、传说4.5x、神话5x）；竞技场开局双方战场各刷出 2 只随机恶魔；击败竞技场与战役中的混沌敌人累积积分。",
+        rules: "• 唯一明确要求【击杀混沌阵营单位】的活动\n• 竞技场开局双方战场各刷出 2 只随机混沌恶魔\n• 混沌角色享最高 5 倍经验",
+        strategy: "直接刷《卡迪亚陨落》或《塞姆罕》战役关卡，敌方全为混沌杂兵，刷分极其迅速；同时把准备打拜尔 LRE 的混沌传说主力放进竞技场吃满 4.5x~5x 经验。"
+    },
+    {
+        id: "banner_1",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第1期】终点站生存神圣征召 (Terminus)",
+        title_en: "Terminus Requisition",
+        code: "Banner-1",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-10-10",
+        end_date: "2026-10-14",
+        start_day: 0,
+        end_day: 4,
+        duration: "5 天",
+        summary: "T0级神池：伊莎贝拉、坦·吉达、政委雅里克、图拉真、凡狄克塔、提里斯！",
+        description: "为终点站生存挑战（Terminus Survival）量身打造的神级卡池。涵盖全游两大天花板级阵地战与生存核心：伊莎贝拉（全游第一复活群奶）与坦·吉达（机械无限召唤坦克）。",
+        units: [
+            { name: "伊莎贝拉", title: "医疗官", rarity: "Epic", desc: "阵地战与生存第一奶妈" },
+            { name: "坦·吉达", title: "护教军元帅", rarity: "Rare", desc: "机械无限召唤+全队护甲" },
+            { name: "政委雅里克", title: "政委领主", rarity: "Epic", desc: "人海召唤抵挡前排" },
+            { name: "图拉真", title: "禁军元帅", rarity: "Legendary", desc: "禁军战神高伤爆发" },
+            { name: "文迪塔", title: "洁天使", rarity: "Common", desc: "大范围火焰封路AOE" },
+            { name: "提里斯", title: "禁军卫士", rarity: "Uncommon", desc: "高抗性禁军前排" }
+        ],
+        strategy: "缺伊莎贝拉或坦·吉达的玩家务必抽爆！直接解决后续所有生存模式与 LRE 阵地战痛点。"
+    },
+    {
+        id: "banner_2",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第2期】欧克蛮人神圣征召 (Orks)",
+        title_en: "Orks Requisition",
+        code: "Banner-2",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-10-15",
+        end_date: "2026-10-19",
+        start_day: 5,
+        end_day: 9,
+        duration: "5 天",
+        summary: "欧克蛮人全员高概率：古尔戈兹老大、坦克撞撞、鼻涕佬、吉伯斯克拉普斯、斯纳帕雷卡、越野战车。",
+        description: "欧克蛮人阵营专属高概率征召卡池，覆盖绿皮战役与突击所需的核心人物。",
+        units: [
+            { name: "古尔戈兹老大", title: "战争头目", rarity: "Epic", desc: "超重型护甲与高伤冲锋" },
+            { name: "坦克撞撞", title: "强蛮人", rarity: "Legendary", desc: "骑冲撞跳跳的先手突进" },
+            { name: "鼻涕佬", title: "矮精监军", rarity: "Common", desc: "无限繁殖跳跳人海" },
+            { name: "吉伯斯克拉普斯", title: "大技师", rarity: "Uncommon", desc: "护甲提升与机甲修理" },
+            { name: "斯纳帕雷卡", title: "杀人罐", rarity: "Uncommon", desc: "高减伤反击步兵杀手" },
+            { name: "越野战车", title: "极速狂飙", rarity: "Machine", desc: "战争机器强力轰炸" }
+        ],
+        strategy: "主要用于八峰战役 (Octarius) 推进与精英通关，平民玩家可适度补充，资源建议留给后续灵能者或腐骨池。"
+    },
+    {
+        id: "banner_3",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第3期】灵能者特质神圣征召 (Psyker)",
+        title_en: "Psyker Trait Requisition",
+        code: "Banner-3",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-10-20",
+        end_date: "2026-10-24",
+        start_day: 10,
+        end_day: 14,
+        duration: "5 天",
+        summary: "公会Boss团本发动机池：埃尔德里昂、墨菲斯托、西比尔、恩亚尔、茜比亚、提古里乌斯。",
+        description: "公会突袭 (Guild Raid) 绝对人权卡池：埃尔德里昂（全游无可替代的伤害倍增器，厄运光环核心），配合同期灵能者 3 倍经验极速拉满！",
+        units: [
+            { name: "埃尔德里翁", title: "先知", rarity: "Epic", desc: "公会Boss千万伤害厄运发动机" },
+            { name: "墨菲斯顿", title: "死亡领主", rarity: "Legendary", desc: "高机动灵能刺客" },
+            { name: "西比尔·迪瓦恩", title: "原铸灵能者", rarity: "Uncommon", desc: "全员渗透光环，破潜行利器" },
+            { name: "纳吉奥", title: "符文领主", rarity: "Epic", desc: "冰冻控制与减伤" },
+            { name: "赛比亚", title: "教团教主", rarity: "Rare", desc: "基因窃贼灵能辅佐" },
+            { name: "瓦罗·泰格瑞斯", title: "智库馆长", rarity: "Common", desc: "极限战士防守护盾" }
+        ],
+        strategy: "埃尔德里昂未满星的玩家必抽！这是任何玩家在公会突袭中冲击顶峰伤害的核心基石。"
+    },
+    {
+        id: "banner_4",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第4期】死亡守卫神圣征召 (Death Guard)",
+        title_en: "Death Guard Requisition",
+        code: "Banner-4",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-10-25",
+        end_date: "2026-10-29",
+        start_day: 15,
+        end_day: 19,
+        duration: "5 天",
+        summary: "混沌阵营唯一复活奶爸：恶心腐骨 (Rotbone) + 泰弗斯 + 马拉杜斯，LRE混沌轨道救命池！",
+        description: "没有恶心腐骨，混沌阵营战役与高阶 LRE 混沌轨道几乎寸步难行！恶心腐骨是全游唯一的混沌复活治疗者，配合肉盾马拉杜斯构成坚不可摧的混沌壁垒。",
+        units: [
+            { name: "恶心腐骨", title: "瘟疫军医", rarity: "Epic", desc: "混沌全队唯一复活与群奶真神" },
+            { name: "泰弗斯", title: "瘟疫先驱", rarity: "Legendary", desc: "全体瘟疫AOE歼灭" },
+            { name: "马拉杜斯", title: "腐毒领主勇士", rarity: "Rare", desc: "超级肉盾反伤近战" },
+            { name: "科罗迪乌斯", title: "剧毒疫病使者", rarity: "Rare", desc: "全队移动力加速光环" },
+            { name: "贝斯蒂利亚", title: "生物腐化者", rarity: "Uncommon", desc: "剧毒手榴弹减抗" },
+            { name: "瘟爆履带战车", title: "恶魔引擎", rarity: "Machine", desc: "超视距重炮轰炸" }
+        ],
+        strategy: "没有恶心腐骨 (Rotbone) 的玩家强力推荐在此池抽取，为 11月8日的法比乌斯·拜尔 LRE 储备绝对防守骨干。"
+    },
+    {
+        id: "banner_5",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第5期】异端混沌公会战神圣征召 (Chaos GW)",
+        title_en: "Heretic Chaos GW Requisition",
+        code: "Banner-5",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-10-30",
+        end_date: "2026-11-04",
+        start_day: 20,
+        end_day: 25,
+        duration: "6 天",
+        summary: "高爆发公会战进攻流：阿里曼、夺星者哈肯、希隆、沃尔克、亚角、恶魔亲王扎卡。",
+        description: "针对公会战攻坚与千子火伤流派的高爆发混沌卡池。阿里曼具有极高的法术暴击与灵能连携，哈肯具有超强单体斩杀能力。",
+        units: [
+            { name: "阿里曼", title: "红字缔造者", rarity: "Legendary", desc: "火伤流与千子法术机关枪" },
+            { name: "夺星者哈肯", title: "末日先驱", rarity: "Uncommon", desc: "天降收割斩杀刷新" },
+            { name: "希隆", title: "噪音战士", rarity: "Rare", desc: "声波穿透与远程压制" },
+            { name: "沃尔克", title: "湮灭者", rarity: "Rare", desc: "重型抑制火力重炮" },
+            { name: "亚角", title: "奸角兽开悟者", rarity: "Common", desc: "辅助再动换位" },
+            { name: "扎卡", title: "奸奇恶魔亲王", rarity: "Machine", desc: "高护甲魔法护盾" }
+        ],
+        strategy: "主攻公会战与喜欢法术/火伤轰炸流派的玩家可适度补全阿里曼。"
+    },
+    {
+        id: "banner_6",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第6期】法比乌斯小队神圣征召 (LRE定制)",
+        title_en: "Fabius Bile Squad Requisition",
+        code: "Banner-6",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-11-05",
+        end_date: "2026-11-09",
+        start_day: 26,
+        end_day: 30,
+        duration: "5 天",
+        summary: "官方指定 LRE 破题库：耶格修士、戈德斯维尔、赫尔布雷彻、阿兹瑞尔、艾萨克、塞克塔机器人！",
+        description: "官方为 11月8日开启的法比乌斯·拜尔 LRE 量身定制的克制池！耶格修士拥有【无限次近战反击】，单人卡住狭窄路口即可一人无伤砍翻整支大军！",
+        units: [
+            { name: "耶格修士", title: "帝皇勇士", rarity: "Rare", desc: "近战无限反击，LRE单刷之神" },
+            { name: "圣剑兵士戈德斯维尔", title: "圣剑兵士", rarity: "Uncommon", desc: "击退破甲突刺冲锋" },
+            { name: "至高元帅赫尔布雷彻", title: "至高元帅", rarity: "Legendary", desc: "全军近战狂暴爆发增益" },
+            { name: "阿兹瑞尔", title: "至高大导师", rarity: "Epic", desc: "暗黑天使守誓光环" },
+            { name: "艾萨克", title: "领军", rarity: "Rare", desc: "禁军防御力加成" },
+            { name: "塞克塔机器人", title: "无魂傀儡", rarity: "Uncommon", desc: "千子坚韧肉盾" }
+        ],
+        strategy: "强烈推荐补全【耶格修士】！拜尔 LRE 中面对成群近战蜂拥杂兵，耶格修士的无限反击是通关极端苛刻条件轨道的最大王牌。"
+    },
+    {
+        id: "banner_7",
+        type: "banner",
+        category: "banner",
+        title_cn: "【第7期】机械修会神圣征召 (AdMech)",
+        title_en: "Adeptus Mechanicus Requisition",
+        code: "Banner-7",
+        colorClass: "bg-banner",
+        borderClass: "border-banner",
+        start_date: "2026-11-10",
+        end_date: "2026-11-14",
+        start_day: 31,
+        end_day: 35,
+        duration: "5 天",
+        summary: "机械狂暴流全家桶：坦·吉达、阿克特斯、埃克斯特拉霍、维特鲁威、Sy-gex。",
+        description: "机械体系天花板卡池：阿克特斯（治疗+强行再动队友）+ 坦·吉达（无限召怪）+ 埃克斯特拉霍（连携斩杀），兼具极高趣味性与公会Boss高爆发。",
+        units: [
+            { name: "坦·吉达", title: "护教军元帅", rarity: "Rare", desc: "无限召唤机奴前排" },
+            { name: "阿克特斯", title: "技术祭司操纵者", rarity: "Rare", desc: "机械治疗+令核心主力二次行动" },
+            { name: "埃克斯特拉霍", title: "锈色追踪者队长", rarity: "Epic", desc: "机械连携斩杀收割" },
+            { name: "维特鲁威", title: "技术祭司主宰者", rarity: "Legendary", desc: "机械全域光环增幅" },
+            { name: "Sy-gex", title: "铁甲奴工毁灭者", rarity: "Uncommon", desc: "远程重型破甲射击" }
+        ],
+        strategy: "想要体验机械体系连携核爆快感的玩家必抽，阿克特斯与埃克斯特拉霍是当前版本顶级组合。"
+    }
+];
+
+const EVENT_TYPES_CONFIG = [
+    { type: "ta", name: "锦标赛 (TA)", icon: "🟣", colorClass: "bg-ta", borderClass: "border-ta" },
+    { type: "ce", name: "限时战役 (CE)", icon: "🔵", colorClass: "bg-ce", borderClass: "border-ce" },
+    { type: "hre", name: "新英雄活动 (HRE)", icon: "🟧", colorClass: "bg-hre", borderClass: "border-hre" },
+    { type: "quest", name: "英雄冒险 (Quest)", icon: "🌹", colorClass: "bg-quest", borderClass: "border-quest" },
+    { type: "gw", name: "公会战 (GW)", icon: "🔴", colorClass: "bg-gw", borderClass: "border-gw" },
+    { type: "mow", name: "战争机器 (MoW)", icon: "⚙️", colorClass: "bg-mow", borderClass: "border-mow" },
+    { type: "lre", name: "传说之路 (LRE)", icon: "👑", colorClass: "bg-lre", borderClass: "border-lre" },
+    { type: "hse", name: "主界面运营 (HSE)", icon: "📢", colorClass: "bg-hse", borderClass: "border-hse" },
+    { type: "banner", name: "神圣征召 (Banner)", icon: "🔷", colorClass: "bg-banner", borderClass: "border-banner" }
+];
+
+let activeFilters = new Set(["ta", "ce", "hre", "quest", "gw", "mow", "lre", "hse", "banner"]);
+let calendarDisplayMode = "compact";
+
+function initCalendar() {
+    renderGridCalendar();
+    renderGanttTimeline();
+    renderWeeklyCards();
+    initTooltips();
+}
+
+function setCalendarDisplayMode(mode) {
+    calendarDisplayMode = mode;
+    const btnCompact = document.getElementById("modeBtnCompact");
+    const btnAll = document.getElementById("modeBtnAll");
+    if (btnCompact) btnCompact.classList.toggle("active", mode === "compact");
+    if (btnAll) btnAll.classList.toggle("active", mode === "all");
+    renderGridCalendar();
+}
+
+function scrollToWeek(weekNum) {
+    const el = document.getElementById(`weekBlock_${weekNum}`);
+    if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function renderGridCalendar() {
+    const container = document.getElementById("continuousCalendarContainer");
+    if (!container) return;
+    container.innerHTML = "";
+
+    const startDate = new Date("2026-10-11T00:00:00");
+    const weekFocusTips = [
+        "揭幕周：逆潮之战打响，锦标赛 TA 1 (阵营战征服) 无MoW考验纯步兵机动，终点站生存神池提前开启！",
+        "英雄首发周：新英雄 HRE 启动，英雄冒险 1 (火蜥蜴努巴里)，灵能者增幅 3倍XP 狂欢！",
+        "四重重叠巅峰周：全服统御 + 阵营聚焦 5倍XP + TA 2 符文争夺赛 + 死亡守卫神池，绝对黄金练级窗口！",
+        "兵器公会周：公会战终盘决战，战争机器 MoW 突袭打响，亚空间涌动混沌经验暴涨，法比乌斯小队助阵！",
+        "传说终章周：法比乌斯·拜尔传说之路 LRE (黑暗诸神选民) 震撼开战，英雄冒险 2 (金姆)，机械修会卡池收官！"
+    ];
+
+    const weekDaysNames = [
+        { name: "周日 (Sun)", isWeekend: true },
+        { name: "周一 (Mon)", isWeekend: false },
+        { name: "周二 (Tue)", isWeekend: false },
+        { name: "周三 (Wed)", isWeekend: false },
+        { name: "周四 (Thu)", isWeekend: false },
+        { name: "周五 (Fri)", isWeekend: false },
+        { name: "周六 (Sat)", isWeekend: true }
+    ];
+
+    for (let w = 0; w < 5; w++) {
+        const weekNum = w + 1;
+        const wStartDay = w * 7 + 1;
+        const wEndDay = w * 7 + 7;
+
+        const wStartDate = new Date(startDate.getTime() + (wStartDay - 1) * 86400000);
+        const wEndDate = new Date(startDate.getTime() + (wEndDay - 1) * 86400000);
+        const wRangeStr = `${formatDate(wStartDate)} 至 ${formatDate(wEndDate)}`;
+
+        const weekEvents = EVENTS_DATABASE.filter(ev => !(ev.end_day < wStartDay || ev.start_day > wEndDay));
+        const activeTypesInWeek = new Set(weekEvents.map(e => e.type));
+
+        const weekCard = document.createElement("div");
+        weekCard.className = "week-calendar-block";
+        weekCard.id = `weekBlock_${weekNum}`;
+
+        const headerHtml = `
+            <div class="week-calendar-header">
+                <div>
+                    <span class="week-title-badge">第 ${weekNum} 周 (Week ${weekNum})</span>
+                    <span class="week-range-text">📅 ${wRangeStr} (周期 Day ${String(wStartDay).padStart(2, '0')} ~ Day ${String(wEndDay).padStart(2, '0')})</span>
+                    <span class="week-events-count-badge">活跃活动：${weekEvents.length} 项</span>
+                </div>
+                <button class="week-jump-btn" onclick="scrollToWeek(${weekNum === 5 ? 1 : weekNum + 1})">
+                    ${weekNum === 5 ? '⬆️ 返回第1周' : `⬇️ 快速查看第${weekNum + 1}周`}
+                </button>
+            </div>
+            <div class="week-strategy-tip">
+                <strong style="color:#38bdf8;">🌟 本周战略焦点：</strong>${weekFocusTips[w]}
+            </div>
+        `;
+
+        let headerColsHtml = `<div class="track-header-title">活动通道 / 类型</div>`;
+        for (let d = 0; d < 7; d++) {
+            const currentDayNum = wStartDay + d;
+            const curDate = new Date(startDate.getTime() + (currentDayNum - 1) * 86400000);
+            const dateStr = formatDate(curDate);
+            const isToday = (dateStr === CYCLE_INFO.today_str);
+            const dayMeta = weekDaysNames[d];
+
+            headerColsHtml += `
+                <div class="day-column-header ${dayMeta.isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''}">
+                    <div class="col-day-name">${dayMeta.name}</div>
+                    <div class="col-day-date">${curDate.getMonth() + 1}/${curDate.getDate()} · Day ${String(currentDayNum).padStart(2, '0')}</div>
+                </div>
+            `;
+        }
+
+        const trackContainer = document.createElement("div");
+        trackContainer.className = "week-track-container";
+
+        const gridHeaderDiv = document.createElement("div");
+        gridHeaderDiv.className = "week-track-grid-header";
+        gridHeaderDiv.innerHTML = headerColsHtml;
+        trackContainer.appendChild(gridHeaderDiv);
+
+        const typesToRender = (calendarDisplayMode === "all")
+            ? EVENT_TYPES_CONFIG
+            : EVENT_TYPES_CONFIG.filter(cfg => activeTypesInWeek.has(cfg.type));
+
+        typesToRender.forEach(typeCfg => {
+            const typeEvs = weekEvents.filter(e => e.type === typeCfg.type);
+
+            if (typeEvs.length === 0) {
+                const emptyRow = document.createElement("div");
+                emptyRow.className = "track-row";
+                emptyRow.dataset.type = typeCfg.type;
+                emptyRow.style.display = activeFilters.has(typeCfg.type) ? "grid" : "none";
+
+                let bgSlotsHtml = "";
+                for (let s = 1; s <= 7; s++) {
+                    const currentDayNum = wStartDay + s - 1;
+                    const curDate = new Date(startDate.getTime() + (currentDayNum - 1) * 86400000);
+                    const isToday = (formatDate(curDate) === CYCLE_INFO.today_str);
+                    bgSlotsHtml += `<div class="bg-grid-slot empty-slot ${isToday ? 'today-col' : ''}"><span class="empty-slot-hint">无</span></div>`;
+                }
+
+                emptyRow.innerHTML = `
+                    <div class="track-label-col empty-track">
+                        <span class="track-type-icon">${typeCfg.icon}</span>
+                        <span class="track-type-name">${typeCfg.name}</span>
+                    </div>
+                    <div class="track-cells-grid">
+                        ${bgSlotsHtml}
+                    </div>
+                `;
+                trackContainer.appendChild(emptyRow);
+                return;
+            }
+
+            const subTracks = [];
+            const sortedEvs = [...typeEvs].sort((a, b) => a.start_day - b.start_day);
+
+            sortedEvs.forEach(ev => {
+                const overlapStart = Math.max(ev.start_day, wStartDay);
+                const overlapEnd = Math.min(ev.end_day, wEndDay);
+                const colStart = overlapStart - wStartDay + 1;
+                const colSpan = overlapEnd - overlapStart + 1;
+                const colEnd = colStart + colSpan - 1;
+
+                const itemData = {
+                    ev,
+                    colStart,
+                    colSpan,
+                    colEnd,
+                    continuesLeft: (ev.start_day < wStartDay),
+                    continuesRight: (ev.end_day > wEndDay)
+                };
+
+                let placed = false;
+                for (let trk of subTracks) {
+                    if (trk[trk.length - 1].colEnd < colStart) {
+                        trk.push(itemData);
+                        placed = true;
+                        break;
+                    }
+                }
+                if (!placed) {
+                    subTracks.push([itemData]);
+                }
+            });
+
+            subTracks.forEach((trkItems, subIdx) => {
+                const row = document.createElement("div");
+                row.className = "track-row";
+                row.dataset.type = typeCfg.type;
+                row.style.display = activeFilters.has(typeCfg.type) ? "grid" : "none";
+
+                let bgSlotsHtml = "";
+                for (let s = 1; s <= 7; s++) {
+                    const currentDayNum = wStartDay + s - 1;
+                    const curDate = new Date(startDate.getTime() + (currentDayNum - 1) * 86400000);
+                    const isToday = (formatDate(curDate) === CYCLE_INFO.today_str);
+                    bgSlotsHtml += `<div class="bg-grid-slot empty-slot ${isToday ? 'today-col' : ''}"></div>`;
+                }
+
+                let barsHtml = "";
+                trkItems.forEach(item => {
+                    const e = item.ev;
+                    const leftClass = item.continuesLeft ? "continues-left" : "rounded-start";
+                    const rightClass = item.continuesRight ? "continues-right" : "rounded-end";
+                    const leftPrefix = item.continuesLeft ? '<span class="bar-prefix">◀ 承接</span>' : '';
+                    const rightSuffix = item.continuesRight ? '<span class="bar-suffix">延续 ▶</span>' : '';
+
+                    const tooltipText = `<strong>${e.title_cn}</strong><br><small style="color:#94a3b8;">📅 ${e.start_date} 至 ${e.end_date} · ${e.duration}</small><br><div style="margin-top:4px;">${e.summary}</div><div style="color:#38bdf8;font-size:0.72rem;margin-top:4px;">👉 点击查看完整情报与备战攻略</div>`;
+
+                    barsHtml += `
+                        <div class="continuous-event-bar ${e.colorClass} ${e.borderClass} ${leftClass} ${rightClass}"
+                             style="grid-column: ${item.colStart} / span ${item.colSpan};"
+                             data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="${tooltipText.replace(/"/g, '&quot;')}"
+                             onclick="openEventDetail('${e.id}')">
+                            ${leftPrefix}
+                            <span class="bar-code-badge">${e.code}</span>
+                            <span class="bar-title-text">${e.title_cn}</span>
+                            <span class="bar-tag">${item.colSpan}天${item.continuesRight ? ' (未完)' : ''}</span>
+                            ${rightSuffix}
+                        </div>
+                    `;
+                });
+
+                const trackSuffix = subTracks.length > 1 ? ` · 通道${subIdx + 1}` : "";
+
+                row.innerHTML = `
+                    <div class="track-label-col ${typeCfg.colorClass} ${typeCfg.borderClass}">
+                        <span class="track-type-icon">${typeCfg.icon}</span>
+                        <span class="track-type-name">${typeCfg.name}${trackSuffix}</span>
+                    </div>
+                    <div class="track-cells-grid">
+                        ${bgSlotsHtml}
+                        ${barsHtml}
+                    </div>
+                `;
+
+                trackContainer.appendChild(row);
+            });
+        });
+
+        weekCard.innerHTML = headerHtml;
+        weekCard.appendChild(trackContainer);
+        container.appendChild(weekCard);
+    }
+
+    initTooltips();
+}
+
+function renderGanttTimeline() {
+    const headerRow = document.getElementById("ganttHeaderRow");
+    const bodyRows = document.getElementById("ganttBodyRows");
+
+    headerRow.innerHTML = `<div class="gantt-day-col text-start ps-2">活动名称 / 周期</div>`;
+    const startDate = new Date("2026-10-11T00:00:00");
+
+    for (let i = 1; i <= 35; i++) {
+        const cur = new Date(startDate.getTime() + (i - 1) * 86400000);
+        const isWeekend = (cur.getDay() === 0 || cur.getDay() === 6);
+        headerRow.innerHTML += `
+            <div class="gantt-day-col ${isWeekend ? 'weekend' : ''}">
+                <div>D${i}</div>
+                <div style="font-size:0.65rem;opacity:0.8;">${cur.getMonth()+1}/${cur.getDate()}</div>
+            </div>
+        `;
+    }
+
+    bodyRows.innerHTML = "";
+
+    EVENTS_DATABASE.forEach(ev => {
+        const isVisible = activeFilters.has(ev.type);
+        const row = document.createElement("div");
+        row.className = "gantt-row";
+        row.dataset.type = ev.type;
+        row.style.display = isVisible ? "grid" : "none";
+
+        const label = document.createElement("div");
+        label.className = "gantt-row-label";
+        label.innerHTML = `<span class="badge ${ev.colorClass} me-1" style="font-size:0.68rem;">${ev.code}</span><span title="${ev.title_cn}">${ev.title_cn}</span>`;
+        row.appendChild(label);
+
+        const startCol = Math.max(1, ev.start_day);
+        const endCol = Math.min(35, ev.end_day);
+        const span = Math.max(1, endCol - startCol + 1);
+
+        const emptyBefore = startCol - 1;
+        for (let b = 0; b < emptyBefore; b++) {
+            const spacer = document.createElement("div");
+            row.appendChild(spacer);
+        }
+
+        const bar = document.createElement("div");
+        bar.className = `gantt-bar ${ev.colorClass} ${ev.borderClass}`;
+        bar.style.gridColumn = `${startCol + 1} / span ${span}`;
+        bar.innerHTML = `<span>${ev.title_cn}</span><small style="opacity:0.85;">(${ev.duration})</small>`;
+
+        bar.setAttribute("data-bs-toggle", "tooltip");
+        bar.setAttribute("data-bs-html", "true");
+        bar.setAttribute("data-bs-title", `<strong>${ev.title_cn}</strong><br>📅 ${ev.start_date} ~ ${ev.end_date}<br>${ev.summary}<br><span style="color:#38bdf8;">👉 点击查看详情</span>`);
+
+        bar.onclick = () => openEventDetail(ev.id);
+        row.appendChild(bar);
+
+        bodyRows.appendChild(row);
+    });
+}
+
+function renderWeeklyCards() {
+    const container = document.getElementById("weeklyCardsContainer");
+    container.innerHTML = "";
+
+    const weekRanges = [
+        { week: 1, start: "2026-10-11", end: "2026-10-17", dstart: 1, dend: 7, focus: "揭幕周：逆潮之战打响，锦标赛 TA 1 (阵营战征服) 无MoW考验纯步兵机动，终点站卡池提前开启。" },
+        { week: 2, start: "2026-10-18", end: "2026-10-24", dstart: 8, dend: 14, focus: "英雄首发周：新英雄 HRE 启动，英雄冒险 1 (火蜥蜴努巴里)，灵能者增幅 3倍XP 狂欢！" },
+        { week: 3, start: "2026-10-25", end: "2026-10-31", dstart: 15, dend: 21, focus: "四重重叠巅峰周：全服统御 + 阵营聚焦 5倍XP + TA 2 符文争夺战 + 死亡守卫腐骨卡池，绝对黄金练级窗口！" },
+        { week: 4, start: "2026-11-01", end: "2026-11-07", dstart: 22, dend: 28, focus: "兵器公会周：公会战终盘决战，战争机器 MoW 突袭打响，亚空间涌动混沌经验暴涨，法比乌斯小队卡池助阵！" },
+        { week: 5, start: "2026-11-08", end: "2026-11-14", dstart: 29, dend: 35, focus: "传说终章周：法比乌斯·拜尔传说之路 LRE (黑暗诸神选民) 震撼开战，英雄冒险 2 (金姆)，机械修会卡池收官！" }
+    ];
+
+    weekRanges.forEach(w => {
+        const card = document.createElement("div");
+        card.className = "card-week";
+
+        const evs = EVENTS_DATABASE.filter(e => !(e.end_day < w.dstart || e.start_day > w.dend));
+
+        let pillsHtml = evs.map(e => `
+            <span class="badge ${e.colorClass} p-2 me-2 mb-2" style="cursor:pointer;font-size:0.8rem;" onclick="openEventDetail('${e.id}')">
+                [${e.code}] ${e.title_cn} (${e.start_date.substring(5)} ~ ${e.end_date.substring(5)})
+            </span>
+        `).join("");
+
+        card.innerHTML = `
+            <div class="card-week-header">
+                <div>
+                    <span class="week-title">第 ${w.week} 周 (Week ${w.week})</span>
+                    <span class="week-range ms-3">📅 ${w.start} 至 ${w.end} (Day ${String(w.dstart).padStart(2, '0')} ~ Day ${String(w.dend).padStart(2, '0')})</span>
+                </div>
+            </div>
+            <div class="mb-3" style="color:#e2e8f0;font-size:0.9rem;">
+                <strong style="color:#38bdf8;">🌟 本周战略焦点：</strong>${w.focus}
+            </div>
+            <div>
+                <div class="detail-label">本周活跃活动与卡池：</div>
+                <div class="d-flex flex-wrap">${pillsHtml}</div>
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+function getEventsOnDate(dateStr, dayNum) {
+    return EVENTS_DATABASE.filter(ev => {
+        return (dateStr >= ev.start_date && dateStr <= ev.end_date);
+    });
+}
+
+function formatDate(dt) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function toggleTypeFilter(type) {
+    const item = document.querySelector(`.legend-item[data-type="${type}"]`);
+    if (activeFilters.has(type)) {
+        activeFilters.delete(type);
+        if (item) item.classList.add("disabled");
+    } else {
+        activeFilters.add(type);
+        if (item) item.classList.remove("disabled");
+    }
+
+    applyFilter();
+}
+
+function resetFilter() {
+    activeFilters = new Set(["ta", "ce", "hre", "quest", "gw", "mow", "lre", "hse", "banner"]);
+    document.querySelectorAll(".legend-item").forEach(el => el.classList.remove("disabled"));
+    applyFilter();
+}
+
+function applyFilter() {
+    document.querySelectorAll(".track-row").forEach(el => {
+        const t = el.dataset.type;
+        el.style.display = activeFilters.has(t) ? "grid" : "none";
+    });
+
+    document.querySelectorAll(".gantt-row").forEach(el => {
+        const t = el.dataset.type;
+        el.style.display = activeFilters.has(t) ? "grid" : "none";
+    });
+}
+
+function openEventDetail(id) {
+    const ev = EVENTS_DATABASE.find(e => e.id === id);
+    if (!ev) return;
+
+    const modalTitle = document.getElementById("modalEventTitle");
+    const modalTypeBadge = document.getElementById("modalTypeBadge");
+    const modalBody = document.getElementById("modalEventBody");
+
+    modalTitle.innerText = ev.title_cn;
+    modalTypeBadge.className = `badge ${ev.colorClass} p-2`;
+    modalTypeBadge.innerText = `[${ev.code}] ${ev.title_en}`;
+
+    let unitsBlock = "";
+    if (ev.units && ev.units.length > 0) {
+        const unitChips = ev.units.map(u => `
+            <div class="unit-chip">
+                <span class="badge ${u.rarity === 'Legendary' ? 'bg-warning text-dark' : (u.rarity === 'Epic' ? 'bg-primary' : 'bg-secondary')} me-1">${u.rarity}</span>
+                <strong>${u.name}</strong>
+                <span class="unit-title">(${u.title})</span>
+                <span style="color:#94a3b8;font-size:0.72rem;margin-left:4px;">- ${u.desc}</span>
+            </div>
+        `).join("");
+
+        unitsBlock = `
+            <div class="detail-section">
+                <div class="detail-label">🌟 本期神圣征召概率提升角色名单：</div>
+                <div class="d-flex flex-column gap-1">${unitChips}</div>
+            </div>
+        `;
+    }
+
+    let rulesBlock = "";
+    if (ev.rules) {
+        rulesBlock = `
+            <div class="detail-section">
+                <div class="detail-label">⚔️ 活动规则与特殊机制：</div>
+                <div style="font-size:0.88rem;color:#cbd5e1;white-space:pre-line;">${ev.rules}</div>
+            </div>
+        `;
+    }
+
+    let strategyBlock = "";
+    if (ev.strategy) {
+        strategyBlock = `
+            <div class="detail-section" style="border-left:4px solid #f59e0b;">
+                <div class="detail-label" style="color:#f59e0b;">💡 官方策略与高收益吃分推荐：</div>
+                <div style="font-size:0.88rem;color:#f1f5f9;line-height:1.5;">${ev.strategy}</div>
+            </div>
+        `;
+    }
+
+    modalBody.innerHTML = `
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="meta-pill">📅 活动时间：<strong>${ev.start_date} 至 ${ev.end_date} (${ev.duration})</strong></span>
+            <span class="meta-pill">⏱️ 周期进度：<strong>Day ${ev.start_day === 0 ? '前瞻' : String(ev.start_day).padStart(2, '0')} ~ Day ${String(ev.end_day).padStart(2, '0')}</strong></span>
+        </div>
+        <div class="detail-section">
+            <div class="detail-label">📝 官方背景与活动说明：</div>
+            <div style="font-size:0.9rem;color:#e2e8f0;line-height:1.5;">${ev.description}</div>
+        </div>
+        ${rulesBlock}
+        ${unitsBlock}
+        ${strategyBlock}
+    `;
+
+    const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
+    modal.show();
+}
+
+function showCycleStrategyModal() {
+    const modalTitle = document.getElementById("modalEventTitle");
+    const modalTypeBadge = document.getElementById("modalTypeBadge");
+    const modalBody = document.getElementById("modalEventBody");
+
+    modalTitle.innerText = "Cycle 3 大周期全局养成与备战规划总揽";
+    modalTypeBadge.className = "badge bg-info text-dark p-2";
+    modalTypeBadge.innerText = "周期核心指引";
+
+    modalBody.innerHTML = `
+        <div class="detail-section">
+            <div class="detail-label" style="color:#38bdf8;">1. 卡池抽取优先级 (PVE / LRE / 团本)</div>
+            <p style="font-size:0.88rem;color:#cbd5e1;">
+                • <strong>T0 必抽神池</strong>：【第 1 期 终点站生存】(伊莎贝拉 + 坦吉达) 与 【第 4 期 死亡守卫】(恶心腐骨)，直接解决全生存副本与混沌轨道的治疗刚需！<br>
+                • <strong>公会团本必抽</strong>：【第 3 期 灵能者特质】(埃尔德里昂)，公会突袭千万伤害的绝对发动机！<br>
+                • <strong>LRE 定制破题</strong>：【第 6 期 法比乌斯小队】(耶格修士)，面对蜂拥而至的杂兵拥有无限反击单刷能力。
+            </p>
+        </div>
+        <div class="detail-section">
+            <div class="detail-label" style="color:#38bdf8;">2. 体力与黑石消耗节奏规划</div>
+            <p style="font-size:0.88rem;color:#cbd5e1;">
+                • <strong>10/18 ~ 10/31 (HRE 新英雄首发期)</strong>：每天必须买满 50 + 110 黑石体力，战役体力转化为代币，保送新英雄高星级。<br>
+                • <strong>11/05 ~ 11/08 (亚空间涌动)</strong>：将日常体力集中刷《卡迪亚陨落》或《塞姆罕》，极低体力清剿大量混沌杂兵，刷爆活动代币！
+            </p>
+        </div>
+    `;
+
+    const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
+    modal.show();
+}
+
+function showOverlapAlertModal() {
+    const modalTitle = document.getElementById("modalEventTitle");
+    const modalTypeBadge = document.getElementById("modalTypeBadge");
+    const modalBody = document.getElementById("modalEventBody");
+
+    modalTitle.innerText = "⭐ 黄金多重重叠期：5倍XP与全服统御极限吃分指南";
+    modalTypeBadge.className = "badge bg-warning text-dark p-2";
+    modalTypeBadge.innerText = "重叠吃分核心";
+
+    modalBody.innerHTML = `
+        <div class="detail-section" style="border:1px solid #eab308;">
+            <div class="detail-label" style="color:#facc15;">🔥 10月26日 ～ 11月01日 (黄金四重奏)</div>
+            <p style="font-size:0.88rem;color:#f1f5f9;line-height:1.6;">
+                在此时间段内，以下四项核心机制同步开启：<br>
+                1. <strong>全服统御行动 (Operation Imperator)</strong>：使用星界军、黑色圣堂、太空野狼击杀单位推进全服进度。<br>
+                2. <strong>阵营聚焦 (Faction Focus)</strong>：5名同阵营出战直接提供 <strong>+400% (整整 5 倍经验值)</strong>，覆盖竞技场、TA、突袭、打捞！<br>
+                3. <strong>锦标赛 TA 2 (符文争夺)</strong>：10/27~10/30 同步激战，宝箱附带阿玛吉多顿补给物资！<br>
+                4. <strong>新英雄活动 (HRE)</strong>：处于后半段冲星关键期！
+            </p>
+            <div class="alert alert-warning text-dark font-weight-bold" style="font-size:0.85rem;margin-bottom:0;">
+                💡 终极战术：出战 5 名纯黑色圣堂（赫尔布雷彻、耶格修士、戈德斯维尔等）或纯星界军。一局战斗同时享 5倍经验 + 推进全服击杀里程碑 + 斩获 TA 宝箱与阿玛吉多顿物资！平时舍不得吃经验书的角色在此阶段狂升！
+            </div>
+        </div>
+    `;
+
+    const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
+    modal.show();
+}
+
+function initTooltips() {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl, {
+            delay: { show: 100, hide: 100 }
+        });
+    });
+}
+
+$(document).ready(function() {
+    initCalendar();
+});
+</script>
+
+</body>
+</html>
